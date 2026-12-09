@@ -17,7 +17,9 @@ import 'app.dart';
 import 'router.dart';
 
 class AppBootstrap extends StatefulWidget {
-  const AppBootstrap({super.key});
+  const AppBootstrap({this.openDatabase = AppDatabase.open, super.key});
+
+  final AppDatabase Function() openDatabase;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -27,10 +29,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
   final _router = createRouter();
   final MarketFeed _feed = MockMarketFeed();
   late final AppLifecycleListener _lifecycle;
-  late AppDatabase _database;
-  late WatchlistRepository _watchlists;
-  late TradingRepository _trading;
-  late HoldingsRepository _holdings;
+  AppDatabase? _database;
   late Future<void> _ready;
   bool _retrying = false;
 
@@ -39,7 +38,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
     super.initState();
     _lifecycle = AppLifecycleListener(onStateChange: _updateFeed);
     _updateFeed(WidgetsBinding.instance.lifecycleState);
-    _openDatabase();
+    _ready = _openDatabase();
   }
 
   void _updateFeed(AppLifecycleState? state) {
@@ -50,31 +49,27 @@ class _AppBootstrapState extends State<AppBootstrap> {
     }
   }
 
-  void _openDatabase() {
-    _database = _createDatabase();
-    _ready = _database.initialize();
-  }
-
-  AppDatabase _createDatabase() {
-    final database = AppDatabase.open();
-    _watchlists = WatchlistRepository(database);
-    _trading = TradingRepository(database, _feed);
-    _holdings = HoldingsRepository(database);
-    return database;
+  Future<void> _openDatabase() async {
+    final database = widget.openDatabase();
+    _database = database;
+    await database.initialize();
   }
 
   void _retry() {
     if (_retrying) return;
     _retrying = true;
-    setState(() => _ready = _reopenDatabase());
+    final retry = _reopenDatabase();
+    setState(() {
+      _ready = retry;
+    });
   }
 
   Future<void> _reopenDatabase() async {
     try {
-      await _database.close();
-      if (!mounted) return;
-      _database = _createDatabase();
-      await _database.initialize();
+      final previous = _database;
+      _database = null;
+      await previous?.close();
+      if (mounted) await _openDatabase();
     } finally {
       _retrying = false;
     }
@@ -85,7 +80,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
     _lifecycle.dispose();
     _feed.dispose();
     _router.dispose();
-    unawaited(_database.close());
+    unawaited(_database?.close());
     super.dispose();
   }
 
@@ -93,15 +88,19 @@ class _AppBootstrapState extends State<AppBootstrap> {
   Widget build(BuildContext context) => FutureBuilder<void>(
     future: _ready,
     builder: (context, snapshot) {
-      if (!snapshot.hasError &&
+      final database = _database;
+      if (database != null &&
+          !snapshot.hasError &&
           snapshot.connectionState == ConnectionState.done) {
         return MultiRepositoryProvider(
           providers: [
-            RepositoryProvider<AppDatabase>.value(value: _database),
+            RepositoryProvider<AppDatabase>.value(value: database),
             RepositoryProvider<MarketFeed>.value(value: _feed),
-            RepositoryProvider<WatchlistRepository>.value(value: _watchlists),
-            RepositoryProvider<TradingRepository>.value(value: _trading),
-            RepositoryProvider<HoldingsRepository>.value(value: _holdings),
+            RepositoryProvider(create: (_) => WatchlistRepository(database)),
+            RepositoryProvider(
+              create: (_) => TradingRepository(database, _feed),
+            ),
+            RepositoryProvider(create: (_) => HoldingsRepository(database)),
           ],
           child: TradingApp(router: _router),
         );
