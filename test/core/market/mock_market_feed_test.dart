@@ -50,7 +50,28 @@ void main() {
     });
   }
 
-  test('coalesces delayed timer periods into one published batch', () {
+  test('publishes one symbol per slot in catalog order', () {
+    fakeAsync((time) {
+      final feed = MockMarketFeed(random: Random(19));
+      addTearDown(feed.dispose);
+      final published = <String>[];
+      for (final stock in StockCatalog.all) {
+        feed
+            .quoteOf(stock.symbol)
+            .addListener(() => published.add(stock.symbol));
+      }
+      feed.setTicksPerSecond(10);
+      feed.start();
+
+      time.elapse(const Duration(milliseconds: 10));
+      expect(published, ['RELIANCE']);
+
+      time.elapse(const Duration(milliseconds: 90));
+      expect(published, [for (final stock in StockCatalog.all) stock.symbol]);
+    });
+  });
+
+  test('coalesces delayed slots into one published batch', () {
     fakeAsync((time) {
       final feed = MockMarketFeed(random: Random(19));
       var batches = 0;
@@ -61,13 +82,14 @@ void main() {
       });
       feed.setTicksPerSecond(10);
       feed.start();
-      time.elapseBlocking(const Duration(milliseconds: 350));
+      time.elapseBlocking(const Duration(milliseconds: 355));
       time.elapse(Duration.zero);
 
+      // 35 missed 10 ms slots: the first five symbols were due four times.
       expect(batches, 1);
       expect(feed.deliveredQuoteCount, StockCatalog.all.length);
-      for (final stock in StockCatalog.all) {
-        expect(feed.snapshot(stock.symbol).seq, 3);
+      for (final (index, stock) in StockCatalog.all.indexed) {
+        expect(feed.snapshot(stock.symbol).seq, index < 5 ? 4 : 3);
       }
     });
   });
@@ -77,13 +99,15 @@ void main() {
       final feed = MockMarketFeed(random: Random(19));
       feed.setTicksPerSecond(1);
       feed.start();
-      time.elapse(const Duration(milliseconds: 500));
+      time.elapse(const Duration(milliseconds: 150));
       expect(feed.snapshot('TCS').seq, 0);
+      time.elapse(const Duration(milliseconds: 50));
+      expect(feed.snapshot('TCS').seq, 1);
 
       feed.setTicksPerSecond(5);
       time.elapse(const Duration(seconds: 1));
       final latest = feed.snapshot('TCS');
-      expect(latest.seq, 5);
+      expect(latest.seq, 6);
 
       feed.pause();
       time.elapse(const Duration(seconds: 1));
@@ -91,7 +115,7 @@ void main() {
 
       feed.start();
       time.elapse(const Duration(milliseconds: 200));
-      expect(feed.snapshot('TCS').seq, 6);
+      expect(feed.snapshot('TCS').seq, 7);
       feed.dispose();
       expect(time.pendingTimers, isEmpty);
     });

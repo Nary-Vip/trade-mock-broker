@@ -68,14 +68,18 @@ final class MockMarketFeed implements MarketFeed {
   @override
   void start() {
     if (_timer != null || _disposed) return;
-    var lastTick = 0;
-    final interval = Duration(
-      microseconds: Duration.microsecondsPerSecond ~/ _ticksPerSecond,
+    var lastSlot = 0;
+    // Each slot publishes the next symbol in turn, so a frame carries about
+    // one quote change instead of all of them.
+    final slot = Duration(
+      microseconds:
+          Duration.microsecondsPerSecond ~/
+          (_ticksPerSecond * StockCatalog.all.length),
     );
-    _timer = Timer.periodic(interval, (timer) {
-      final steps = timer.tick - lastTick;
-      lastTick = timer.tick;
-      _publish(steps);
+    _timer = Timer.periodic(slot, (timer) {
+      final from = lastSlot;
+      lastSlot = timer.tick;
+      _publish(from, timer.tick);
     });
   }
 
@@ -85,8 +89,16 @@ final class MockMarketFeed implements MarketFeed {
     _timer = null;
   }
 
-  void _publish(int steps) {
-    for (final stock in StockCatalog.all) {
+  /// Publishes slots `from + 1` to `to`. A late callback coalesces the missed
+  /// slots: each symbol publishes once with every step it was due.
+  void _publish(int from, int to) {
+    final stocks = StockCatalog.all;
+    for (var index = 0; index < stocks.length; index++) {
+      final steps =
+          _slotsUpTo(to, index, stocks.length) -
+          _slotsUpTo(from, index, stocks.length);
+      if (steps == 0) continue;
+      final stock = stocks[index];
       final notifier = _quotes[stock.symbol]!;
       final previous = notifier.value;
       final ltp = _walk(stock, previous.ltp, steps);
@@ -109,6 +121,10 @@ final class MockMarketFeed implements MarketFeed {
     }
     _ticks.add(null);
   }
+
+  /// Counts the slots among the first [slots] that belong to symbol [index].
+  static int _slotsUpTo(int slots, int index, int symbols) =>
+      (slots - index + symbols - 1) ~/ symbols;
 
   Money _walk(Stock stock, Money previous, int steps) {
     const tickSize = FeedConfig.tickSizePaise;
