@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/market/quote.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_motion.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../domain/order.dart';
 import '../../../domain/order_failure.dart';
@@ -105,27 +106,37 @@ class _SubmitButtonState extends State<_SubmitButton> {
   }
 
   @override
-  Widget build(BuildContext context) => FilledButton(
-    style: FilledButton.styleFrom(
-      backgroundColor: widget.side == OrderSide.buy
-          ? AppColors.buy
-          : AppColors.sell,
-      foregroundColor: AppColors.background,
-    ),
-    onPressed: !_enabled
-        ? null
-        : () {
-            FocusScope.of(context).unfocus();
-            context.read<TicketBloc>().add(const TicketSubmitted());
-          },
-    child: widget.status == TicketStatus.submitting
-        ? const SizedBox.square(
-            dimension: AppSpacing.large,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              semanticsLabel: 'Placing order',
-            ),
-          )
-        : Text('Place ${widget.side.name} order'),
-  );
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final accent = widget.side == OrderSide.buy
+        ? AppColors.buy
+        : AppColors.sell;
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: accent),
+      duration: reduceMotion ? Duration.zero : AppDurations.fast,
+      curve: AppCurves.standard,
+      builder: (context, color, child) => FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: reduceMotion ? accent : color,
+          foregroundColor: AppColors.background,
+        ),
+        onPressed: !_enabled
+            ? null
+            : () {
+                FocusScope.of(context).unfocus();
+                context.read<TicketBloc>().add(const TicketSubmitted());
+              },
+        child: child,
+      ),
+      child: widget.status == TicketStatus.submitting
+          ? const SizedBox.square(
+              dimension: AppSpacing.large,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: 'Placing order',
+              ),
+            )
+          : Text('Place ${widget.side.name} order'),
+    );
+  }
 }

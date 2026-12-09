@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/fade_in.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/order.dart';
 import 'order_value_row.dart';
@@ -41,23 +42,26 @@ class ConfirmationPage extends StatelessWidget {
         const SizedBox(height: AppSpacing.medium),
         SectionHeader('${order.side.label} order filled'),
         const SizedBox(height: AppSpacing.page),
-        Column(
-          spacing: AppSpacing.medium,
-          children: [
-            OrderValueRow(label: 'Order ID', value: '#${order.id}'),
-            OrderValueRow(label: 'Stock', value: order.symbol),
-            OrderValueRow(label: 'Quantity', value: '${order.quantity}'),
-            OrderValueRow(
-              label: 'Fill price',
-              value: MoneyFormatter.format(order.price),
-            ),
-            OrderValueRow(
-              label: order.side == OrderSide.buy
-                  ? 'Total paid'
-                  : 'Total received',
-              value: MoneyFormatter.format(order.value),
-            ),
-          ],
+        FadeIn(
+          delay: AppDurations.medium,
+          child: Column(
+            spacing: AppSpacing.medium,
+            children: [
+              OrderValueRow(label: 'Order ID', value: '#${order.id}'),
+              OrderValueRow(label: 'Stock', value: order.symbol),
+              OrderValueRow(label: 'Quantity', value: '${order.quantity}'),
+              OrderValueRow(
+                label: 'Fill price',
+                value: MoneyFormatter.format(order.price),
+              ),
+              OrderValueRow(
+                label: order.side == OrderSide.buy
+                    ? 'Total paid'
+                    : 'Total received',
+                value: MoneyFormatter.format(order.value),
+              ),
+            ],
+          ),
         ),
       ],
     ),

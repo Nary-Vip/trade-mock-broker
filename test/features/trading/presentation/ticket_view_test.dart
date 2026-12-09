@@ -8,6 +8,8 @@ import 'package:trading_app/core/market/market_feed.dart';
 import 'package:trading_app/core/market/mock_market_feed.dart';
 import 'package:trading_app/core/market/quote.dart';
 import 'package:trading_app/core/money/money.dart';
+import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_motion.dart';
 import 'package:trading_app/features/trading/data/trading_repository.dart';
 import 'package:trading_app/features/trading/domain/order.dart';
 import 'package:trading_app/features/trading/presentation/ticket/ticket_page.dart';
@@ -17,6 +19,55 @@ class _MockFeed extends Mock implements MarketFeed {}
 class _MockTradingRepository extends Mock implements TradingRepository {}
 
 void main() {
+  testWidgets('submit color transitions only when motion is enabled', (
+    tester,
+  ) async {
+    final repo = _MockTradingRepository();
+    final feed = MockMarketFeed();
+    addTearDown(feed.dispose);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    when(() => repo.watchAccount('TCS')).thenAnswer(
+      (_) => Stream.value((balance: const Money(100000000), heldQuantity: 1)),
+    );
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<MarketFeed>.value(value: feed),
+          RepositoryProvider<TradingRepository>.value(value: repo),
+        ],
+        child: const MaterialApp(
+          home: TicketPage(symbol: 'TCS', initialSide: OrderSide.buy),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1');
+    await tester.pumpAndSettle();
+
+    Color? colorFor(String side) {
+      final button = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Place $side order'),
+      );
+      expect(button.onPressed, isNotNull);
+      return button.style?.backgroundColor?.resolve(const {});
+    }
+
+    expect(colorFor('buy'), AppColors.buy);
+    await tester.tap(find.text('Sell'));
+    await tester.pump();
+    await tester.pump(AppDurations.fast ~/ 2);
+    expect(colorFor('sell'), isNot(anyOf(AppColors.buy, AppColors.sell)));
+    await tester.pumpAndSettle();
+    expect(colorFor('sell'), AppColors.sell);
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    await tester.tap(find.text('Buy'));
+    await tester.pump();
+    expect(colorFor('buy'), AppColors.buy);
+  });
+
   testWidgets('live quotes update the projected value and order eligibility', (
     tester,
   ) async {
