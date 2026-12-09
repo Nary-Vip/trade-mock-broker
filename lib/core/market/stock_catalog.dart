@@ -4,6 +4,9 @@ import 'stock.dart';
 abstract final class StockCatalog {
   static const exchange = 'NSE';
 
+  static bool contains(String symbol) =>
+      all.any((stock) => stock.symbol == symbol);
+
   static const all = [
     Stock(
       symbol: 'RELIANCE',
