@@ -8,12 +8,17 @@ import 'package:trading_app/app/app.dart';
 import 'package:trading_app/app/router.dart';
 import 'package:trading_app/core/market/market_feed.dart';
 import 'package:trading_app/core/market/mock_market_feed.dart';
+import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/widgets/quote_row.dart';
+import 'package:trading_app/features/trading/data/trading_repository.dart';
+import 'package:trading_app/features/trading/domain/order.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart';
 
 class _MockWatchlistRepository extends Mock implements WatchlistRepository {}
+
+class _MockTradingRepository extends Mock implements TradingRepository {}
 
 void main() {
   setUpAll(() => registerFallbackValue(<String>[]));
@@ -29,12 +34,28 @@ void main() {
       const other = Watchlist(id: 2, name: 'Other', symbols: ['TCS']);
       final changes = StreamController<List<Watchlist>>();
       final repo = _MockWatchlistRepository();
+      final trading = _MockTradingRepository();
       final feed = MockMarketFeed();
       final router = createRouter();
       addTearDown(router.dispose);
       addTearDown(feed.dispose);
       addTearDown(() => unawaited(changes.close()));
       when(repo.watchAll).thenAnswer((_) => changes.stream);
+      when(() => trading.watchAccount('RELIANCE')).thenAnswer(
+        (_) => Stream.value((balance: const Money(100000000), heldQuantity: 0)),
+      );
+      when(() => trading.placeMarketOrder('RELIANCE', OrderSide.buy, 2))
+          .thenAnswer(
+            (_) async => Order(
+              id: 1,
+              symbol: 'RELIANCE',
+              side: OrderSide.buy,
+              quantity: 2,
+              price: const Money(295000),
+              value: const Money(590000),
+              createdAt: DateTime.utc(2026, 12, 8),
+            ),
+          );
       when(() => repo.addStocks(1, {'RELIANCE'})).thenAnswer((_) async {
         changes.add([
           primary.copyWith(symbols: ['TCS', 'INFY', 'RELIANCE']),
@@ -58,6 +79,7 @@ void main() {
           providers: [
             RepositoryProvider<MarketFeed>.value(value: feed),
             RepositoryProvider<WatchlistRepository>.value(value: repo),
+            RepositoryProvider<TradingRepository>.value(value: trading),
           ],
           child: TradingApp(router: router),
         ),
@@ -116,7 +138,17 @@ void main() {
       await tester.tap(find.text('RELIANCE'));
       await tester.pumpAndSettle();
       expect(find.text('Order ticket'), findsOneWidget);
-      expect(find.text('RELIANCE selected for Buy'), findsOneWidget);
+      expect(find.text('RELIANCE'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '2');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Place buy order'));
+      await tester.pumpAndSettle();
+      expect(find.text('Buy order filled'), findsOneWidget);
+      expect(find.text('₹5,900.00'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('RELIANCE'), findsOneWidget);
+      expect(find.text('Order confirmation'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

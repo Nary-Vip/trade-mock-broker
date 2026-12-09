@@ -6,6 +6,9 @@ import '../core/theme/app_spacing.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/section_header.dart';
 import '../features/market/presentation/market_page.dart';
+import '../features/trading/domain/order.dart';
+import '../features/trading/presentation/confirmation_page.dart';
+import '../features/trading/presentation/ticket/ticket_page.dart';
 import '../features/watchlist/presentation/watchlist_page.dart';
 import 'routes.dart';
 
@@ -57,11 +60,29 @@ GoRouter createRouter() => GoRouter(
       name: 'ticket',
       builder: (context, state) {
         final symbol = state.uri.queryParameters['symbol'];
-        return _TicketPlaceholder(
-          symbol: symbol != null && StockCatalog.contains(symbol)
-              ? symbol
-              : null,
+        if (symbol == null || !StockCatalog.contains(symbol)) {
+          return const _UnavailableOrderPage(
+            title: 'Order ticket',
+            message: 'Select a stock from your watchlist.',
+          );
+        }
+        return TicketPage(
+          symbol: symbol,
+          initialSide: state.uri.queryParameters['side'] == 'sell'
+              ? OrderSide.sell
+              : OrderSide.buy,
         );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.confirmation,
+      name: 'confirmation',
+      builder: (context, state) => switch (state.extra) {
+        final Order order => ConfirmationPage(order: order),
+        _ => const _UnavailableOrderPage(
+          title: 'Order confirmation',
+          message: 'Order details are unavailable.',
+        ),
       },
     ),
   ],
@@ -106,23 +127,18 @@ class _PlaceholderPage extends StatelessWidget {
   );
 }
 
-class _TicketPlaceholder extends StatelessWidget {
-  const _TicketPlaceholder({required this.symbol});
+class _UnavailableOrderPage extends StatelessWidget {
+  const _UnavailableOrderPage({required this.title, required this.message});
 
-  final String? symbol;
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const SectionHeader('Order ticket')),
+    appBar: AppBar(title: SectionHeader(title)),
     body: Padding(
       padding: const EdgeInsets.all(AppSpacing.page),
-      child: EmptyState(
-        icon: Icons.receipt_long_outlined,
-        message: switch (symbol) {
-          final symbol? => '$symbol selected for Buy',
-          null => 'Select a stock from your watchlist.',
-        },
-      ),
+      child: EmptyState(icon: Icons.receipt_long_outlined, message: message),
     ),
   );
 }
