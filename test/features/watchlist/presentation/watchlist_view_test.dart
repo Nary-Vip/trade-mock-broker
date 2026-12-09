@@ -183,6 +183,28 @@ void main() {
     },
   );
 
+  testWidgets('long saved names stay on a single bounded chip', (tester) async {
+    const name =
+        'A long watchlist name that would otherwise fill the chip strip';
+    final repo = _MockWatchlistRepository();
+    when(repo.watchAll).thenAnswer(
+      (_) => Stream.value([const Watchlist(id: 1, name: name, symbols: [])]),
+    );
+    await tester.pumpWidget(
+      RepositoryProvider<WatchlistRepository>.value(
+        value: repo,
+        child: const MaterialApp(home: WatchlistPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final label = find.text(name);
+    final text = tester.widget<Text>(label);
+    expect(text.maxLines, 1);
+    expect(text.overflow, TextOverflow.ellipsis);
+    expect(tester.getSize(label).width, lessThan(200));
+  });
+
   testWidgets('creates, renames and deletes a watchlist through its dialogs', (
     tester,
   ) async {

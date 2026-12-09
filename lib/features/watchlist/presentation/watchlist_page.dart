@@ -119,6 +119,8 @@ class _WatchlistActions extends StatelessWidget {
 class _WatchlistContent extends StatelessWidget {
   const _WatchlistContent({required this.state});
 
+  static const _maxChipLabelWidth = 160.0;
+
   final WatchlistState state;
 
   @override
@@ -147,7 +149,16 @@ class _WatchlistContent extends StatelessWidget {
               for (final entry in state.lists)
                 ChoiceChip(
                   key: ValueKey(entry.id),
-                  label: Text(entry.name),
+                  label: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: _maxChipLabelWidth,
+                    ),
+                    child: Text(
+                      entry.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   selected: entry.id == list.id,
                   onSelected: (selected) {
                     if (selected) cubit.select(entry.id);
@@ -177,6 +188,8 @@ class _WatchlistContent extends StatelessWidget {
 class _WatchlistStocks extends StatelessWidget {
   const _WatchlistStocks({required this.list});
 
+  static const _dragElevation = 2.0;
+
   final Watchlist list;
 
   @override
@@ -189,8 +202,11 @@ class _WatchlistStocks extends StatelessWidget {
       itemCount: list.symbols.length,
       onReorderItem: (oldIndex, newIndex) =>
           cubit.reorder(list.id, oldIndex, newIndex),
-      proxyDecorator: (child, _, _) =>
-          Material(color: AppColors.surfaceRaised, elevation: 2, child: child),
+      proxyDecorator: (child, _, _) => Material(
+        color: AppColors.surfaceRaised,
+        elevation: _dragElevation,
+        child: child,
+      ),
       itemBuilder: (context, index) {
         final symbol = list.symbols[index];
         return Dismissible(

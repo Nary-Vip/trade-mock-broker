@@ -65,6 +65,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
         );
       },
       onError: (Object error, StackTrace stackTrace) {
+        addError(error, stackTrace);
         emit(state.copyWith(status: WatchlistStatus.failure));
       },
     );

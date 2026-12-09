@@ -32,6 +32,20 @@ void main() {
   });
 
   blocTest<WatchlistCubit, WatchlistState>(
+    'reports a database load error and enters the failure state',
+    build: () => WatchlistCubit(repo),
+    act: (cubit) {
+      cubit.load();
+      changes.addError(StateError('Read failed'));
+    },
+    expect: () => [
+      const WatchlistState(),
+      const WatchlistState(status: WatchlistStatus.failure),
+    ],
+    errors: () => [isA<StateError>()],
+  );
+
+  blocTest<WatchlistCubit, WatchlistState>(
     'uses the next available watchlist when the active list is deleted',
     build: () => WatchlistCubit(repo),
     act: (cubit) async {
