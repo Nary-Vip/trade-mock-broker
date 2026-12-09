@@ -1,17 +1,21 @@
-# trading_app
+# Trade
 
-A new Flutter project.
+A Flutter app for simulated stock trading on Android and iOS.
 
-## Getting Started
+## Run locally
 
-This project is a starting point for a Flutter application.
+With Flutter stable and a mobile device or emulator configured, run:
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Development
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter analyze
+flutter test
+```
+
+Generated Dart files are included. After changing Drift tables or Freezed models, regenerate them with `dart run build_runner build`.
