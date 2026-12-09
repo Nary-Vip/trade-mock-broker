@@ -13,8 +13,6 @@ abstract final class AppColors {
   static const primaryMuted = Color(0xFF1A2B4D);
   static const sell = Color(0xFFF0475A);
   static const loss = sell;
-  static const lossFlash = Color(0x2EF0475A);
   static const gain = Color(0xFF22C08A);
-  static const gainFlash = Color(0x2E22C08A);
   static const warning = Color(0xFFF5A524);
 }

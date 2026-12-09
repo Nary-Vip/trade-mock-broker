@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/section_header.dart';
+import '../features/market/presentation/market_page.dart';
 
 abstract final class AppRoutes {
   static const watchlist = '/watchlist';
@@ -41,7 +42,17 @@ GoRouter createRouter() => GoRouter(
               GoRoute(
                 path: tab.path,
                 name: tab.name,
-                builder: (context, state) => _TabPage(tab),
+                builder: (context, state) => switch (tab) {
+                  _Tab.watchlists => const _PlaceholderPage(
+                    _Tab.watchlists,
+                    'Your watchlists will appear here.',
+                  ),
+                  _Tab.market => const MarketPage(),
+                  _Tab.holdings => const _PlaceholderPage(
+                    _Tab.holdings,
+                    'Your holdings will appear here.',
+                  ),
+                },
               ),
             ],
           ),
@@ -73,24 +84,18 @@ class _AppShell extends StatelessWidget {
   );
 }
 
-class _TabPage extends StatelessWidget {
-  const _TabPage(this.tab);
+class _PlaceholderPage extends StatelessWidget {
+  const _PlaceholderPage(this.tab, this.message);
 
   final _Tab tab;
+  final String message;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: SectionHeader(tab.label)),
     body: Padding(
       padding: const EdgeInsets.all(AppSpacing.page),
-      child: EmptyState(
-        icon: tab.icon,
-        message: switch (tab) {
-          _Tab.watchlists => 'Your watchlists will appear here.',
-          _Tab.market => 'Live prices will appear here.',
-          _Tab.holdings => 'Your holdings will appear here.',
-        },
-      ),
+      child: EmptyState(icon: tab.icon, message: message),
     ),
   );
 }

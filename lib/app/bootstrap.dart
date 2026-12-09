@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/database/app_database.dart';
+import '../core/market/market_feed.dart';
+import '../core/market/mock_market_feed.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/app_button.dart';
@@ -20,6 +22,8 @@ class AppBootstrap extends StatefulWidget {
 
 class _AppBootstrapState extends State<AppBootstrap> {
   final _router = createRouter();
+  final MarketFeed _feed = MockMarketFeed();
+  late final AppLifecycleListener _lifecycle;
   late AppDatabase _database;
   late Future<void> _ready;
   bool _retrying = false;
@@ -27,7 +31,17 @@ class _AppBootstrapState extends State<AppBootstrap> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onStateChange: _updateFeed);
+    _updateFeed(WidgetsBinding.instance.lifecycleState);
     _openDatabase();
+  }
+
+  void _updateFeed(AppLifecycleState? state) {
+    if (state == null || state == AppLifecycleState.resumed) {
+      _feed.start();
+    } else {
+      _feed.pause();
+    }
   }
 
   void _openDatabase() {
@@ -54,6 +68,8 @@ class _AppBootstrapState extends State<AppBootstrap> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _feed.dispose();
     _router.dispose();
     unawaited(_database.close());
     super.dispose();
@@ -65,8 +81,11 @@ class _AppBootstrapState extends State<AppBootstrap> {
     builder: (context, snapshot) {
       if (!snapshot.hasError &&
           snapshot.connectionState == ConnectionState.done) {
-        return RepositoryProvider.value(
-          value: _database,
+        return MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<AppDatabase>.value(value: _database),
+            RepositoryProvider<MarketFeed>.value(value: _feed),
+          ],
           child: TradingApp(router: _router),
         );
       }
