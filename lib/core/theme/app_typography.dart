@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTypography {
-  static const tabularFigures = <FontFeature>[FontFeature.tabularFigures()];
-
   static const textTheme = TextTheme(
     titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
     titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),

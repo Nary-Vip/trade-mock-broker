@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../money/money.dart';
 import '../money/money_formatter.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_typography.dart';
 
 class ChangeText extends StatelessWidget {
   const ChangeText({
@@ -29,8 +28,7 @@ class ChangeText extends StatelessWidget {
     return Text(
       '${MoneyFormatter.format(change, showPlus: true)} ($percent)',
       textAlign: TextAlign.end,
-      style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: color, fontFeatures: AppTypography.tabularFigures),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
     );
   }
 }

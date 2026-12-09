@@ -5,7 +5,6 @@ import '../../../../core/market/quote.dart';
 import '../../../../core/money/money_formatter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/change_text.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../domain/holding.dart';
@@ -31,10 +30,7 @@ class HoldingRow extends StatelessWidget {
         Text(holding.symbol, style: text.titleMedium),
         Text(
           '${holding.quantity} × ${MoneyFormatter.format(holding.averageCost)} avg',
-          style: text.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
-            fontFeatures: AppTypography.tabularFigures,
-          ),
+          style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -54,7 +50,6 @@ class HoldingRow extends StatelessWidget {
                   'LTP ${MoneyFormatter.format(latest.ltp)}',
                   style: text.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
-                    fontFeatures: AppTypography.tabularFigures,
                   ),
                 ),
               ],
