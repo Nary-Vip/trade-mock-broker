@@ -15,6 +15,8 @@ import 'order_value_row.dart';
 class ConfirmationPage extends StatelessWidget {
   const ConfirmationPage({required this.order, super.key});
 
+  static const _initialCheckScale = 0.85;
+
   final Order order;
 
   @override
@@ -26,11 +28,11 @@ class ConfirmationPage extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.85, end: 1),
+            tween: Tween(begin: _initialCheckScale, end: 1),
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : AppDurations.medium,
-            curve: Curves.easeOutBack,
+            curve: AppCurves.confirmationOvershoot,
             builder: (context, scale, child) =>
                 Transform.scale(scale: scale, child: child),
             child: const Icon(

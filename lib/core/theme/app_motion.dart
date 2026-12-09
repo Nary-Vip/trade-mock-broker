@@ -8,4 +8,5 @@ abstract final class AppDurations {
 
 abstract final class AppCurves {
   static const standard = Curves.easeOutCubic;
+  static const confirmationOvershoot = Curves.easeOutBack;
 }

@@ -25,6 +25,8 @@ abstract class HoldingsState with _$HoldingsState {
 class HoldingsCubit extends Cubit<HoldingsState> {
   HoldingsCubit(this._repository, this._feed) : super(const HoldingsState());
 
+  static const _resortInterval = Duration(milliseconds: 300);
+
   final HoldingsRepository _repository;
   final MarketFeed _feed;
   StreamSubscription<List<Holding>>? _holdingsSubscription;
@@ -86,7 +88,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
         _resortTimer != null) {
       return;
     }
-    _resortTimer = Timer(const Duration(milliseconds: 300), () {
+    _resortTimer = Timer(_resortInterval, () {
       _resortTimer = null;
       _refreshOrder();
     });

@@ -35,6 +35,8 @@ class HoldingsView extends StatefulWidget {
 
 class _HoldingsViewState extends State<HoldingsView>
     with SingleTickerProviderStateMixin {
+  static const _initialSortOpacity = 0.75;
+
   late final _sortFade = AnimationController(
     vsync: this,
     value: 1,
@@ -116,7 +118,7 @@ class _HoldingsViewState extends State<HoldingsView>
                     previous.sort != current.sort,
                 listener: (context, _) {
                   if (!MediaQuery.disableAnimationsOf(context)) {
-                    _sortFade.forward(from: 0.75);
+                    _sortFade.forward(from: _initialSortOpacity);
                   }
                 },
                 child: FadeTransition(

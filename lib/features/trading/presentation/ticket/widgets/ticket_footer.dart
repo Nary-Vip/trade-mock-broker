@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../core/market/quote.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_motion.dart';
+import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../domain/order.dart';
 import '../../../domain/order_failure.dart';
@@ -130,9 +131,9 @@ class _SubmitButtonState extends State<_SubmitButton> {
       ),
       child: widget.status == TicketStatus.submitting
           ? const SizedBox.square(
-              dimension: AppSpacing.large,
+              dimension: AppSizes.buttonSpinnerDiameter,
               child: CircularProgressIndicator(
-                strokeWidth: 2,
+                strokeWidth: AppSizes.buttonSpinnerStrokeWidth,
                 semanticsLabel: 'Placing order',
               ),
             )

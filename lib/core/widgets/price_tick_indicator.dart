@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../market/quote.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
-import '../theme/app_spacing.dart';
+import '../theme/app_sizes.dart';
 
 class PriceTickIndicator extends StatefulWidget {
   const PriceTickIndicator({
@@ -53,7 +53,7 @@ class _PriceTickIndicatorState extends State<PriceTickIndicator>
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: AppSpacing.small,
+    dimension: AppSizes.priceTickDiameter,
     child: AnimatedBuilder(
       animation: _fade,
       builder: (context, child) {
