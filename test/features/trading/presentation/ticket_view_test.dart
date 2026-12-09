@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:trading_app/core/market/market_feed.dart';
+import 'package:trading_app/core/market/mock_market_feed.dart';
 import 'package:trading_app/core/market/quote.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/features/trading/data/trading_repository.dart';
@@ -72,4 +75,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(sell).onPressed, isNotNull);
   });
+
+  testWidgets(
+    'keeps the entered quantity visible and valid after account retry',
+    (tester) async {
+      final repo = _MockTradingRepository();
+      final feed = MockMarketFeed();
+      final updates = StreamController<TicketAccount>();
+      const account = (balance: Money(100000000), heldQuantity: 0);
+      addTearDown(feed.dispose);
+      addTearDown(() => unawaited(updates.close()));
+      var watches = 0;
+      when(() => repo.watchAccount('TCS')).thenAnswer(
+        (_) => watches++ == 0 ? updates.stream : Stream.value(account),
+      );
+
+      updates.add(account);
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<MarketFeed>.value(value: feed),
+            RepositoryProvider<TradingRepository>.value(value: repo),
+          ],
+          child: const MaterialApp(
+            home: TicketPage(symbol: 'TCS', initialSide: OrderSide.buy),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '2');
+      await tester.pumpAndSettle();
+
+      updates.addError(StateError('Account connection lost'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Could not load your balance or holdings.'),
+        findsOneWidget,
+      );
+      expect(find.text('Place buy order'), findsNothing);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        '2',
+      );
+      final buy = find.widgetWithText(FilledButton, 'Place buy order');
+      expect(tester.widget<FilledButton>(buy).onPressed, isNotNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

@@ -53,7 +53,8 @@ class TicketQuantityField extends StatelessWidget {
         selector: (state) => (state.quantityError, state.locked),
         builder: (context, input) {
           final (error, locked) = input;
-          return TextField(
+          return TextFormField(
+            initialValue: context.read<TicketBloc>().state.quantityText,
             readOnly: locked,
             keyboardType: TextInputType.number,
             textInputAction: TextInputAction.done,

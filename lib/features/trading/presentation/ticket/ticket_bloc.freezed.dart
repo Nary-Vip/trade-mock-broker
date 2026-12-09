@@ -387,7 +387,7 @@ String toString() {
 /// @nodoc
 mixin _$TicketState {
 
- OrderSide get side; TicketStatus get status; TicketAccount? get account; int? get quantity; String? get quantityError; String? get accountError; String? get submissionError; Order? get order;
+ OrderSide get side; TicketStatus get status; TicketAccount? get account; String get quantityText; int? get quantity; String? get quantityError; String? get accountError; String? get submissionError; Order? get order;
 /// Create a copy of TicketState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -399,20 +399,20 @@ $TicketStateCopyWith<TicketState> get copyWith => _$TicketStateCopyWithImpl<Tick
 @override
 bool operator ==(Object other) {
   final _this = this as TicketState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TicketState&&(identical(other.side, _this.side) || other.side == _this.side)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.quantityError, _this.quantityError) || other.quantityError == _this.quantityError)&&(identical(other.accountError, _this.accountError) || other.accountError == _this.accountError)&&(identical(other.submissionError, _this.submissionError) || other.submissionError == _this.submissionError)&&(identical(other.order, _this.order) || other.order == _this.order));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TicketState&&(identical(other.side, _this.side) || other.side == _this.side)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.quantityText, _this.quantityText) || other.quantityText == _this.quantityText)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.quantityError, _this.quantityError) || other.quantityError == _this.quantityError)&&(identical(other.accountError, _this.accountError) || other.accountError == _this.accountError)&&(identical(other.submissionError, _this.submissionError) || other.submissionError == _this.submissionError)&&(identical(other.order, _this.order) || other.order == _this.order));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TicketState;
-  return Object.hash(runtimeType,_this.side,_this.status,_this.account,_this.quantity,_this.quantityError,_this.accountError,_this.submissionError,_this.order);
+  return Object.hash(runtimeType,_this.side,_this.status,_this.account,_this.quantityText,_this.quantity,_this.quantityError,_this.accountError,_this.submissionError,_this.order);
 }
 
 @override
 String toString() {
   final _this = this as TicketState;
-  return 'TicketState(side: ${_this.side}, status: ${_this.status}, account: ${_this.account}, quantity: ${_this.quantity}, quantityError: ${_this.quantityError}, accountError: ${_this.accountError}, submissionError: ${_this.submissionError}, order: ${_this.order})';
+  return 'TicketState(side: ${_this.side}, status: ${_this.status}, account: ${_this.account}, quantityText: ${_this.quantityText}, quantity: ${_this.quantity}, quantityError: ${_this.quantityError}, accountError: ${_this.accountError}, submissionError: ${_this.submissionError}, order: ${_this.order})';
 }
 
 
@@ -423,7 +423,7 @@ abstract mixin class $TicketStateCopyWith<$Res>  {
   factory $TicketStateCopyWith(TicketState value, $Res Function(TicketState) _then) = _$TicketStateCopyWithImpl;
 @useResult
 $Res call({
- OrderSide side, TicketStatus status, TicketAccount? account, int? quantity, String? quantityError, String? accountError, String? submissionError, Order? order
+ OrderSide side, TicketStatus status, TicketAccount? account, String quantityText, int? quantity, String? quantityError, String? accountError, String? submissionError, Order? order
 });
 
 
@@ -440,12 +440,13 @@ class _$TicketStateCopyWithImpl<$Res>
 
 /// Create a copy of TicketState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? side = null,Object? status = null,Object? account = freezed,Object? quantity = freezed,Object? quantityError = freezed,Object? accountError = freezed,Object? submissionError = freezed,Object? order = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? side = null,Object? status = null,Object? account = freezed,Object? quantityText = null,Object? quantity = freezed,Object? quantityError = freezed,Object? accountError = freezed,Object? submissionError = freezed,Object? order = freezed,}) {
   return _then(TicketState(
 side: null == side ? _self.side : side // ignore: cast_nullable_to_non_nullable
 as OrderSide,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TicketStatus,account: freezed == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
-as TicketAccount?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as TicketAccount?,quantityText: null == quantityText ? _self.quantityText : quantityText // ignore: cast_nullable_to_non_nullable
+as String,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int?,quantityError: freezed == quantityError ? _self.quantityError : quantityError // ignore: cast_nullable_to_non_nullable
 as String?,accountError: freezed == accountError ? _self.accountError : accountError // ignore: cast_nullable_to_non_nullable
 as String?,submissionError: freezed == submissionError ? _self.submissionError : submissionError // ignore: cast_nullable_to_non_nullable
@@ -547,10 +548,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OrderSide side,  TicketStatus status,  TicketAccount? account,  int? quantity,  String? quantityError,  String? accountError,  String? submissionError,  Order? order)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OrderSide side,  TicketStatus status,  TicketAccount? account,  String quantityText,  int? quantity,  String? quantityError,  String? accountError,  String? submissionError,  Order? order)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TicketState() when $default != null:
-return $default(_that.side,_that.status,_that.account,_that.quantity,_that.quantityError,_that.accountError,_that.submissionError,_that.order);case _:
+return $default(_that.side,_that.status,_that.account,_that.quantityText,_that.quantity,_that.quantityError,_that.accountError,_that.submissionError,_that.order);case _:
   return orElse();
 
 }
@@ -568,10 +569,10 @@ return $default(_that.side,_that.status,_that.account,_that.quantity,_that.quant
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OrderSide side,  TicketStatus status,  TicketAccount? account,  int? quantity,  String? quantityError,  String? accountError,  String? submissionError,  Order? order)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OrderSide side,  TicketStatus status,  TicketAccount? account,  String quantityText,  int? quantity,  String? quantityError,  String? accountError,  String? submissionError,  Order? order)  $default,) {final _that = this;
 switch (_that) {
 case _TicketState():
-return $default(_that.side,_that.status,_that.account,_that.quantity,_that.quantityError,_that.accountError,_that.submissionError,_that.order);case _:
+return $default(_that.side,_that.status,_that.account,_that.quantityText,_that.quantity,_that.quantityError,_that.accountError,_that.submissionError,_that.order);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -588,10 +589,10 @@ return $default(_that.side,_that.status,_that.account,_that.quantity,_that.quant
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OrderSide side,  TicketStatus status,  TicketAccount? account,  int? quantity,  String? quantityError,  String? accountError,  String? submissionError,  Order? order)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OrderSide side,  TicketStatus status,  TicketAccount? account,  String quantityText,  int? quantity,  String? quantityError,  String? accountError,  String? submissionError,  Order? order)?  $default,) {final _that = this;
 switch (_that) {
 case _TicketState() when $default != null:
-return $default(_that.side,_that.status,_that.account,_that.quantity,_that.quantityError,_that.accountError,_that.submissionError,_that.order);case _:
+return $default(_that.side,_that.status,_that.account,_that.quantityText,_that.quantity,_that.quantityError,_that.accountError,_that.submissionError,_that.order);case _:
   return null;
 
 }
@@ -603,12 +604,13 @@ return $default(_that.side,_that.status,_that.account,_that.quantity,_that.quant
 
 
 class _TicketState extends TicketState {
-  const _TicketState({required this.side, this.status = TicketStatus.loading, this.account, this.quantity, this.quantityError, this.accountError, this.submissionError, this.order}): super._();
+  const _TicketState({required this.side, this.status = TicketStatus.loading, this.account, this.quantityText = '', this.quantity, this.quantityError, this.accountError, this.submissionError, this.order}): super._();
 
 
 @override final  OrderSide side;
 @override@JsonKey() final  TicketStatus status;
 @override final  TicketAccount? account;
+@override@JsonKey() final  String quantityText;
 @override final  int? quantity;
 @override final  String? quantityError;
 @override final  String? accountError;
@@ -625,18 +627,18 @@ _$TicketStateCopyWith<_TicketState> get copyWith => __$TicketStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TicketState&&(identical(other.side, side) || other.side == side)&&(identical(other.status, status) || other.status == status)&&(identical(other.account, account) || other.account == account)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.quantityError, quantityError) || other.quantityError == quantityError)&&(identical(other.accountError, accountError) || other.accountError == accountError)&&(identical(other.submissionError, submissionError) || other.submissionError == submissionError)&&(identical(other.order, order) || other.order == order));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TicketState&&(identical(other.side, side) || other.side == side)&&(identical(other.status, status) || other.status == status)&&(identical(other.account, account) || other.account == account)&&(identical(other.quantityText, quantityText) || other.quantityText == quantityText)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.quantityError, quantityError) || other.quantityError == quantityError)&&(identical(other.accountError, accountError) || other.accountError == accountError)&&(identical(other.submissionError, submissionError) || other.submissionError == submissionError)&&(identical(other.order, order) || other.order == order));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,side,status,account,quantity,quantityError,accountError,submissionError,order);
+    return Object.hash(runtimeType,side,status,account,quantityText,quantity,quantityError,accountError,submissionError,order);
 }
 
 @override
 String toString() {
-    return 'TicketState(side: $side, status: $status, account: $account, quantity: $quantity, quantityError: $quantityError, accountError: $accountError, submissionError: $submissionError, order: $order)';
+    return 'TicketState(side: $side, status: $status, account: $account, quantityText: $quantityText, quantity: $quantity, quantityError: $quantityError, accountError: $accountError, submissionError: $submissionError, order: $order)';
 }
 
 
@@ -647,7 +649,7 @@ abstract mixin class _$TicketStateCopyWith<$Res> implements $TicketStateCopyWith
   factory _$TicketStateCopyWith(_TicketState value, $Res Function(_TicketState) _then) = __$TicketStateCopyWithImpl;
 @override @useResult
 $Res call({
- OrderSide side, TicketStatus status, TicketAccount? account, int? quantity, String? quantityError, String? accountError, String? submissionError, Order? order
+ OrderSide side, TicketStatus status, TicketAccount? account, String quantityText, int? quantity, String? quantityError, String? accountError, String? submissionError, Order? order
 });
 
 
@@ -664,12 +666,13 @@ class __$TicketStateCopyWithImpl<$Res>
 
 /// Create a copy of TicketState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? side = null,Object? status = null,Object? account = freezed,Object? quantity = freezed,Object? quantityError = freezed,Object? accountError = freezed,Object? submissionError = freezed,Object? order = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? side = null,Object? status = null,Object? account = freezed,Object? quantityText = null,Object? quantity = freezed,Object? quantityError = freezed,Object? accountError = freezed,Object? submissionError = freezed,Object? order = freezed,}) {
   return _then(_TicketState(
 side: null == side ? _self.side : side // ignore: cast_nullable_to_non_nullable
 as OrderSide,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TicketStatus,account: freezed == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
-as TicketAccount?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as TicketAccount?,quantityText: null == quantityText ? _self.quantityText : quantityText // ignore: cast_nullable_to_non_nullable
+as String,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int?,quantityError: freezed == quantityError ? _self.quantityError : quantityError // ignore: cast_nullable_to_non_nullable
 as String?,accountError: freezed == accountError ? _self.accountError : accountError // ignore: cast_nullable_to_non_nullable
 as String?,submissionError: freezed == submissionError ? _self.submissionError : submissionError // ignore: cast_nullable_to_non_nullable

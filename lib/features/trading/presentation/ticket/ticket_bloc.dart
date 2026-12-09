@@ -28,6 +28,7 @@ abstract class TicketState with _$TicketState {
     required OrderSide side,
     @Default(TicketStatus.loading) TicketStatus status,
     TicketAccount? account,
+    @Default('') String quantityText,
     int? quantity,
     String? quantityError,
     String? accountError,
@@ -93,6 +94,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     };
     emit(
       state.copyWith(
+        quantityText: event.rawText,
         quantity: quantity,
         quantityError: error,
         submissionError: null,

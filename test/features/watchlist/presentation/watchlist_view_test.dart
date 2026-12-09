@@ -44,18 +44,9 @@ void main() {
       when(() => trading.watchAccount('RELIANCE')).thenAnswer(
         (_) => Stream.value((balance: const Money(100000000), heldQuantity: 0)),
       );
+      final pendingOrder = Completer<Order>();
       when(() => trading.placeMarketOrder('RELIANCE', OrderSide.buy, 2))
-          .thenAnswer(
-            (_) async => Order(
-              id: 1,
-              symbol: 'RELIANCE',
-              side: OrderSide.buy,
-              quantity: 2,
-              price: const Money(295000),
-              value: const Money(590000),
-              createdAt: DateTime.utc(2026, 12, 8),
-            ),
-          );
+          .thenAnswer((_) => pendingOrder.future);
       when(() => repo.addStocks(1, {'RELIANCE'})).thenAnswer((_) async {
         changes.add([
           primary.copyWith(symbols: ['TCS', 'INFY', 'RELIANCE']),
@@ -142,6 +133,21 @@ void main() {
       await tester.enterText(find.byType(TextField), '2');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Place buy order'));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Order ticket'), findsOneWidget);
+      pendingOrder.complete(
+        Order(
+          id: 1,
+          symbol: 'RELIANCE',
+          side: OrderSide.buy,
+          quantity: 2,
+          price: const Money(295000),
+          value: const Money(590000),
+          createdAt: DateTime.utc(2026, 12, 8),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Buy order filled'), findsOneWidget);
       expect(find.text('₹5,900.00'), findsOneWidget);
