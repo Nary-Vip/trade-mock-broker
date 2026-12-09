@@ -6,10 +6,13 @@ import 'package:trading_app/app/app.dart';
 import 'package:trading_app/app/router.dart';
 import 'package:trading_app/core/market/market_feed.dart';
 import 'package:trading_app/core/market/mock_market_feed.dart';
+import 'package:trading_app/features/holdings/data/holdings_repository.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 
 class _MockWatchlistRepository extends Mock implements WatchlistRepository {}
+
+class _MockHoldingsRepository extends Mock implements HoldingsRepository {}
 
 void main() {
   testWidgets('opens dark and keeps a tab branch mounted across switches', (
@@ -18,6 +21,8 @@ void main() {
     final router = createRouter();
     final feed = MockMarketFeed();
     final watchlistsRepo = _MockWatchlistRepository();
+    final holdingsRepo = _MockHoldingsRepository();
+    when(holdingsRepo.watch).thenAnswer((_) => Stream.value([]));
     when(watchlistsRepo.watchAll).thenAnswer(
       (_) => Stream.value([
         const Watchlist(id: 1, name: 'My Watchlist', symbols: []),
@@ -30,6 +35,7 @@ void main() {
         providers: [
           RepositoryProvider<MarketFeed>.value(value: feed),
           RepositoryProvider<WatchlistRepository>.value(value: watchlistsRepo),
+          RepositoryProvider<HoldingsRepository>.value(value: holdingsRepo),
         ],
         child: TradingApp(router: router),
       ),
@@ -54,7 +60,7 @@ void main() {
 
     await tester.tap(find.text('Holdings'));
     await tester.pumpAndSettle();
-    expect(find.text('Your holdings will appear here.'), findsOneWidget);
+    expect(find.text('You have no holdings yet.'), findsOneWidget);
 
     await tester.tap(find.text('Watchlists'));
     await tester.pumpAndSettle();

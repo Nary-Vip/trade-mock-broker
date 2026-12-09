@@ -5,6 +5,7 @@ import '../core/market/stock_catalog.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/section_header.dart';
+import '../features/holdings/presentation/holdings_page.dart';
 import '../features/market/presentation/market_page.dart';
 import '../features/trading/domain/order.dart';
 import '../features/trading/presentation/confirmation_page.dart';
@@ -45,10 +46,7 @@ GoRouter createRouter() => GoRouter(
                 builder: (context, state) => switch (tab) {
                   _Tab.watchlists => const WatchlistPage(),
                   _Tab.market => const MarketPage(),
-                  _Tab.holdings => const _PlaceholderPage(
-                    _Tab.holdings,
-                    'Your holdings will appear here.',
-                  ),
+                  _Tab.holdings => const HoldingsPage(),
                 },
               ),
             ],
@@ -107,22 +105,6 @@ class _AppShell extends StatelessWidget {
             label: tab.label,
           ),
       ],
-    ),
-  );
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage(this.tab, this.message);
-
-  final _Tab tab;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: SectionHeader(tab.label)),
-    body: Padding(
-      padding: const EdgeInsets.all(AppSpacing.page),
-      child: EmptyState(icon: tab.icon, message: message),
     ),
   );
 }

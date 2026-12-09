@@ -10,6 +10,7 @@ import '../core/theme/app_spacing.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/app_button.dart';
 import '../core/widgets/empty_state.dart';
+import '../features/holdings/data/holdings_repository.dart';
 import '../features/trading/data/trading_repository.dart';
 import '../features/watchlist/data/watchlist_repository.dart';
 import 'app.dart';
@@ -29,6 +30,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
   late AppDatabase _database;
   late WatchlistRepository _watchlists;
   late TradingRepository _trading;
+  late HoldingsRepository _holdings;
   late Future<void> _ready;
   bool _retrying = false;
 
@@ -49,10 +51,16 @@ class _AppBootstrapState extends State<AppBootstrap> {
   }
 
   void _openDatabase() {
-    _database = AppDatabase.open();
-    _watchlists = WatchlistRepository(_database);
-    _trading = TradingRepository(_database, _feed);
+    _database = _createDatabase();
     _ready = _database.initialize();
+  }
+
+  AppDatabase _createDatabase() {
+    final database = AppDatabase.open();
+    _watchlists = WatchlistRepository(database);
+    _trading = TradingRepository(database, _feed);
+    _holdings = HoldingsRepository(database);
+    return database;
   }
 
   void _retry() {
@@ -65,9 +73,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
     try {
       await _database.close();
       if (!mounted) return;
-      _database = AppDatabase.open();
-      _watchlists = WatchlistRepository(_database);
-      _trading = TradingRepository(_database, _feed);
+      _database = _createDatabase();
       await _database.initialize();
     } finally {
       _retrying = false;
@@ -95,6 +101,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
             RepositoryProvider<MarketFeed>.value(value: _feed),
             RepositoryProvider<WatchlistRepository>.value(value: _watchlists),
             RepositoryProvider<TradingRepository>.value(value: _trading),
+            RepositoryProvider<HoldingsRepository>.value(value: _holdings),
           ],
           child: TradingApp(router: _router),
         );
