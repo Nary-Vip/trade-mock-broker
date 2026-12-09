@@ -66,6 +66,35 @@ void main() {
   );
 
   blocTest<WatchlistCubit, WatchlistState>(
+    'restores the removed stock in its original position if saving fails',
+    setUp: () {
+      when(() => repo.removeStock(1, 'TCS')).thenAnswer((_) async {
+        throw StateError('Write failed');
+      });
+    },
+    build: () => WatchlistCubit(repo),
+    act: (cubit) async {
+      cubit.load();
+      changes.add([_first, _second]);
+      await Future<void>.delayed(Duration.zero);
+      expect(await cubit.removeStock(1, 'TCS'), isFalse);
+    },
+    expect: () => [
+      const WatchlistState(),
+      _ready,
+      _ready.copyWith(
+        saving: true,
+        lists: [
+          _first.copyWith(symbols: ['INFY']),
+          _second,
+        ],
+      ),
+      _ready.copyWith(saveError: 'Could not remove TCS.'),
+    ],
+    errors: () => [isA<StateError>()],
+  );
+
+  blocTest<WatchlistCubit, WatchlistState>(
     'updates the order immediately and rolls it back if saving fails',
     setUp: () {
       when(() => repo.reorderStocks(1, ['INFY', 'TCS']))

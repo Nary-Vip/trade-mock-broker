@@ -57,7 +57,9 @@ void main() {
         final symbols = call.positionalArguments[1] as List<String>;
         changes.add([primary.copyWith(symbols: symbols), other]);
       });
+      final pendingRemoval = Completer<void>();
       when(() => repo.removeStock(1, 'TCS')).thenAnswer((_) async {
+        await pendingRemoval.future;
         changes.add([
           primary.copyWith(symbols: ['RELIANCE', 'INFY']),
           other,
@@ -125,6 +127,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('TCS'), findsNothing);
       verify(() => repo.removeStock(1, 'TCS')).called(1);
+      changes.add([
+        primary.copyWith(symbols: ['RELIANCE', 'TCS', 'INFY']),
+        other,
+      ]);
+      await tester.pumpAndSettle();
+      expect(find.text('TCS'), findsNothing);
+      await tester.drag(find.text('INFY'), const Offset(-650, 0));
+      await tester.pumpAndSettle();
+      verifyNever(() => repo.removeStock(1, 'INFY'));
+      pendingRemoval.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('TCS'), findsNothing);
 
       await tester.tap(find.text('RELIANCE'));
       await tester.pumpAndSettle();

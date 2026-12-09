@@ -218,15 +218,13 @@ class _WatchlistStocks extends StatelessWidget {
               ),
             ),
           ),
-          confirmDismiss: (_) async {
-            // The repository stream removes the row when the write succeeds.
-            await cubit.removeStock(list.id, symbol);
-            return false;
-          },
+          confirmDismiss: (_) => cubit.removeStock(list.id, symbol),
+          resizeDuration: null,
           child: Semantics(
             customSemanticsActions: {
-              CustomSemanticsAction(label: 'Remove $symbol'): () =>
-                  cubit.removeStock(list.id, symbol),
+              if (!saving)
+                CustomSemanticsAction(label: 'Remove $symbol'): () =>
+                    cubit.removeStock(list.id, symbol),
             },
             child: QuoteRow(
               symbol: symbol,
