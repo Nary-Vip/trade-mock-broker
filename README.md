@@ -20,7 +20,7 @@ flutter run
 
 The repository includes the generated Drift and Freezed sources. The Android application ID is `com.naryvip.trading_app` and the iOS bundle ID is `com.naryvip.tradingApp`.
 
-**Platform verification.** I built this project on a Windows laptop and verified the Android build and cold launch on an emulator. I also manually tested the app and profiled performance on two physical Android phones, a mid-range **Poco F5** and a budget **Samsung F07**. iOS build and launch testing were unavailable on Windows and remain pending on a Mac with Xcode. The iOS target includes the app icon and launch screen.
+**Platform verification.** I built this project on a Windows laptop, then manually tested the app and profiled performance on two physical Android phones, a mid-range **Poco F5** and a budget **Samsung F07**. iOS build and launch testing were unavailable on Windows and remain pending on a Mac with Xcode. The iOS target includes the app icon and launch screen.
 
 **Build setup.** The project uses Flutter’s default build setup. Product flavors were outside the assignment scope.
 
@@ -42,7 +42,7 @@ For code review, `lib/app` contains startup and routing, `lib/core` contains the
 
 ## Performance
 
-Profiled in `--profile` mode on a Poco F5 at the 10-tick preset (100 quote updates per second), with the Market, Watchlists, and Holdings tabs idle and scrolling. Profiling found three sources of jank.
+Profiled in `--profile` mode on a Poco F5 and a Samsung F07 at the 10-tick preset (100 quote updates per second), with the Market, Watchlists, and Holdings tabs idle and scrolling. Profiling found three sources of jank.
 
 | Cause | Fix |
 | --- | --- |
@@ -58,7 +58,13 @@ UI-thread time per frame at 120 Hz, against an 8.33 ms budget:
 | Market, scrolling | 8.8 ms | 3.8 ms | 0 |
 | Holdings | 9–10 ms on every tick | 4.4 ms | 0 |
 
-At 60 Hz, SurfaceFlinger counted no dropped frames on Market (383 frames, idle and scrolling) and one on Watchlists (396 frames). Holdings drew only when its values changed and dropped none.
+Dropped frames, counted by SurfaceFlinger after the fixes:
+
+| Screen at 10 ticks/sec | Poco F5 at 60 Hz | Samsung F07 at 90 Hz |
+| --- | --- | --- |
+| Market, idle and scrolling | 0 of 383 | 0 of 588 |
+| Watchlists, idle and scrolling | 1 of 396 | 0 of 915 |
+| Holdings | 0 | 0 of 482 |
 
 ## Tests and coverage
 
