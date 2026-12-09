@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/money/scaled_ratio.dart';
 
 part 'holding.freezed.dart';
 
@@ -25,12 +26,8 @@ abstract class Holding with _$Holding {
 }
 
 int profitLossBasisPoints(Money profitLoss, Money invested) {
-  if (invested.paise == 0 || profitLoss.paise == 0) return 0;
-  // Keep the scaled intermediate exact even when the paise balance is large.
-  final divisor = BigInt.from(invested.paise);
-  final scaled = BigInt.from(profitLoss.paise).abs() * BigInt.from(10000);
-  final magnitude = ((scaled + divisor ~/ BigInt.two) ~/ divisor).toInt();
-  return profitLoss.isNegative ? -magnitude : magnitude;
+  if (invested.paise == 0) return 0;
+  return roundScaledRatio(profitLoss.paise, 10000, invested.paise);
 }
 
 typedef PortfolioTotals = ({Money invested, Money currentValue});

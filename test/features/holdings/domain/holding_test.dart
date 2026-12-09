@@ -3,6 +3,16 @@ import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/features/holdings/domain/holding.dart';
 
 void main() {
+  test('rounds P&L ties away from zero in both integer paths', () {
+    for (final (profit, invested, expected) in const [
+      (1, 32, 313),
+      (10000000000000000, 64000000000000000, 1563),
+    ]) {
+      expect(profitLossBasisPoints(Money(profit), Money(invested)), expected);
+      expect(profitLossBasisPoints(Money(-profit), Money(invested)), -expected);
+    }
+  });
+
   test('rounds a half paisa only for the displayed average', () {
     const holding = Holding(
       symbol: 'TCS',

@@ -77,6 +77,31 @@ void main() {
   );
 
   test(
+    'allocates exact remaining cost when the scaled cost exceeds int range',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repository = TradingRepository(db, feed);
+      await db.initialize();
+      await db
+          .into(db.holdings)
+          .insert(
+            HoldingsCompanion.insert(
+              symbol: symbol,
+              qty: 1000000,
+              totalCostPaise: 10000000000000001,
+            ),
+          );
+
+      await repository.placeMarketOrder(symbol, OrderSide.sell, 500000);
+
+      final remaining = await db.select(db.holdings).getSingle();
+      expect(remaining.qty, 500000);
+      expect(remaining.totalCostPaise, 5000000000000001);
+    },
+  );
+
+  test(
     'rejects invalid quantity, insufficient cash, and an oversell',
     () async {
       final db = AppDatabase(NativeDatabase.memory());

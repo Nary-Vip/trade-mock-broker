@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart' hide Order;
 import '../../../core/market/market_feed.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/scaled_ratio.dart';
 import '../domain/order.dart';
 import '../domain/order_failure.dart';
 
@@ -70,7 +71,7 @@ class TradingRepository {
         case OrderSide.sell:
           newBalance = balance + value;
           newQuantity = held - quantity;
-          newCostPaise = _remainingCost(costPaise, newQuantity, held);
+          newCostPaise = roundScaledRatio(costPaise, newQuantity, held);
       }
 
       await (_db.update(_db.wallet)
@@ -116,13 +117,5 @@ class TradingRepository {
         createdAt: createdAt,
       );
     });
-  }
-
-  int _remainingCost(int costPaise, int remaining, int held) {
-    if (remaining == 0) return 0;
-    // Use a wide intermediate for proportional cost before rounding to paise.
-    final divisor = BigInt.from(held);
-    final numerator = BigInt.from(costPaise) * BigInt.from(remaining);
-    return ((numerator + BigInt.from(held ~/ 2)) ~/ divisor).toInt();
   }
 }
