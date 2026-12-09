@@ -25,6 +25,9 @@ class _PriceTickIndicatorState extends State<PriceTickIndicator>
     duration: AppDurations.flash,
     value: 1,
   );
+  late final Animation<double> _opacity = ReverseAnimation(
+    CurvedAnimation(parent: _fade, curve: AppCurves.standard),
+  );
   bool _reduceMotion = false;
 
   @override
@@ -52,24 +55,21 @@ class _PriceTickIndicatorState extends State<PriceTickIndicator>
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: AppSizes.priceTickDiameter,
-    child: AnimatedBuilder(
-      animation: _fade,
-      builder: (context, child) {
-        final color = switch (widget.direction) {
-          QuoteDirection.up => AppColors.gain,
-          QuoteDirection.down => AppColors.loss,
-          QuoteDirection.flat => Colors.transparent,
-        };
-        final opacity = 1 - AppCurves.standard.transform(_fade.value);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: color.a * opacity),
-            shape: BoxShape.circle,
-          ),
-        );
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    final color = switch (widget.direction) {
+      QuoteDirection.up => AppColors.gain,
+      QuoteDirection.down => AppColors.loss,
+      QuoteDirection.flat => Colors.transparent,
+    };
+    // Fading the layer's opacity skips repainting the row on each frame.
+    return FadeTransition(
+      opacity: _opacity,
+      child: SizedBox.square(
+        dimension: AppSizes.priceTickDiameter,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+      ),
+    );
+  }
 }

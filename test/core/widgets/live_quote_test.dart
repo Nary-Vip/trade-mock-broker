@@ -130,13 +130,21 @@ class _ObservedQuote extends ValueNotifier<Quote> {
   bool get isObserved => hasListeners;
 }
 
+/// The dot's tint as it appears on screen: its color times the fade opacity.
 Color _flashColor(WidgetTester tester) {
-  final flashBox = find.descendant(
+  Finder inDot(Type type) => find.descendant(
     of: find.byType(PriceTickIndicator),
-    matching: find.byType(DecoratedBox),
+    matching: find.byType(type),
   );
-  return (tester.widget<DecoratedBox>(flashBox).decoration as BoxDecoration)
-      .color!;
+  final color =
+      (tester.widget<DecoratedBox>(inDot(DecoratedBox)).decoration
+              as BoxDecoration)
+          .color!;
+  final opacity = tester
+      .widget<FadeTransition>(inDot(FadeTransition))
+      .opacity
+      .value;
+  return color.withValues(alpha: color.a * opacity);
 }
 
 Quote _quote(String symbol) => Quote(
