@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WatchlistState {
 
- WatchlistStatus get status; List<Watchlist> get lists; int? get selectedId; bool get saving; String? get saveError;
+ WatchlistStatus get status; List<Watchlist> get lists; int? get selectedId; String? get saveError;
 /// Create a copy of WatchlistState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $WatchlistStateCopyWith<WatchlistState> get copyWith => _$WatchlistStateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as WatchlistState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WatchlistState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.lists, _this.lists)&&(identical(other.selectedId, _this.selectedId) || other.selectedId == _this.selectedId)&&(identical(other.saving, _this.saving) || other.saving == _this.saving)&&(identical(other.saveError, _this.saveError) || other.saveError == _this.saveError));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WatchlistState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.lists, _this.lists)&&(identical(other.selectedId, _this.selectedId) || other.selectedId == _this.selectedId)&&(identical(other.saveError, _this.saveError) || other.saveError == _this.saveError));
 }
 
 
 @override
 int get hashCode {
   final _this = this as WatchlistState;
-  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.lists),_this.selectedId,_this.saving,_this.saveError);
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.lists),_this.selectedId,_this.saveError);
 }
 
 @override
 String toString() {
   final _this = this as WatchlistState;
-  return 'WatchlistState(status: ${_this.status}, lists: ${_this.lists}, selectedId: ${_this.selectedId}, saving: ${_this.saving}, saveError: ${_this.saveError})';
+  return 'WatchlistState(status: ${_this.status}, lists: ${_this.lists}, selectedId: ${_this.selectedId}, saveError: ${_this.saveError})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $WatchlistStateCopyWith<$Res>  {
   factory $WatchlistStateCopyWith(WatchlistState value, $Res Function(WatchlistState) _then) = _$WatchlistStateCopyWithImpl;
 @useResult
 $Res call({
- WatchlistStatus status, List<Watchlist> lists, int? selectedId, bool saving, String? saveError
+ WatchlistStatus status, List<Watchlist> lists, int? selectedId, String? saveError
 });
 
 
@@ -68,13 +68,12 @@ class _$WatchlistStateCopyWithImpl<$Res>
 
 /// Create a copy of WatchlistState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? lists = null,Object? selectedId = freezed,Object? saving = null,Object? saveError = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? lists = null,Object? selectedId = freezed,Object? saveError = freezed,}) {
   return _then(WatchlistState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as WatchlistStatus,lists: null == lists ? _self.lists : lists // ignore: cast_nullable_to_non_nullable
 as List<Watchlist>,selectedId: freezed == selectedId ? _self.selectedId : selectedId // ignore: cast_nullable_to_non_nullable
-as int?,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_to_non_nullable
-as bool,saveError: freezed == saveError ? _self.saveError : saveError // ignore: cast_nullable_to_non_nullable
+as int?,saveError: freezed == saveError ? _self.saveError : saveError // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -160,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( WatchlistStatus status,  List<Watchlist> lists,  int? selectedId,  bool saving,  String? saveError)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( WatchlistStatus status,  List<Watchlist> lists,  int? selectedId,  String? saveError)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WatchlistState() when $default != null:
-return $default(_that.status,_that.lists,_that.selectedId,_that.saving,_that.saveError);case _:
+return $default(_that.status,_that.lists,_that.selectedId,_that.saveError);case _:
   return orElse();
 
 }
@@ -181,10 +180,10 @@ return $default(_that.status,_that.lists,_that.selectedId,_that.saving,_that.sav
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( WatchlistStatus status,  List<Watchlist> lists,  int? selectedId,  bool saving,  String? saveError)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( WatchlistStatus status,  List<Watchlist> lists,  int? selectedId,  String? saveError)  $default,) {final _that = this;
 switch (_that) {
 case _WatchlistState():
-return $default(_that.status,_that.lists,_that.selectedId,_that.saving,_that.saveError);case _:
+return $default(_that.status,_that.lists,_that.selectedId,_that.saveError);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +200,10 @@ return $default(_that.status,_that.lists,_that.selectedId,_that.saving,_that.sav
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( WatchlistStatus status,  List<Watchlist> lists,  int? selectedId,  bool saving,  String? saveError)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( WatchlistStatus status,  List<Watchlist> lists,  int? selectedId,  String? saveError)?  $default,) {final _that = this;
 switch (_that) {
 case _WatchlistState() when $default != null:
-return $default(_that.status,_that.lists,_that.selectedId,_that.saving,_that.saveError);case _:
+return $default(_that.status,_that.lists,_that.selectedId,_that.saveError);case _:
   return null;
 
 }
@@ -216,7 +215,7 @@ return $default(_that.status,_that.lists,_that.selectedId,_that.saving,_that.sav
 
 
 class _WatchlistState extends WatchlistState {
-  const _WatchlistState({this.status = WatchlistStatus.loading,  List<Watchlist> lists = const <Watchlist>[], this.selectedId, this.saving = false, this.saveError}): _lists = lists,super._();
+  const _WatchlistState({this.status = WatchlistStatus.loading,  List<Watchlist> lists = const <Watchlist>[], this.selectedId, this.saveError}): _lists = lists,super._();
 
 
 @override@JsonKey() final  WatchlistStatus status;
@@ -228,7 +227,6 @@ class _WatchlistState extends WatchlistState {
 }
 
 @override final  int? selectedId;
-@override@JsonKey() final  bool saving;
 @override final  String? saveError;
 
 /// Create a copy of WatchlistState
@@ -241,18 +239,18 @@ _$WatchlistStateCopyWith<_WatchlistState> get copyWith => __$WatchlistStateCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WatchlistState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.lists, _lists)&&(identical(other.selectedId, selectedId) || other.selectedId == selectedId)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.saveError, saveError) || other.saveError == saveError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WatchlistState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.lists, _lists)&&(identical(other.selectedId, selectedId) || other.selectedId == selectedId)&&(identical(other.saveError, saveError) || other.saveError == saveError));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_lists),selectedId,saving,saveError);
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_lists),selectedId,saveError);
 }
 
 @override
 String toString() {
-    return 'WatchlistState(status: $status, lists: $lists, selectedId: $selectedId, saving: $saving, saveError: $saveError)';
+    return 'WatchlistState(status: $status, lists: $lists, selectedId: $selectedId, saveError: $saveError)';
 }
 
 
@@ -263,7 +261,7 @@ abstract mixin class _$WatchlistStateCopyWith<$Res> implements $WatchlistStateCo
   factory _$WatchlistStateCopyWith(_WatchlistState value, $Res Function(_WatchlistState) _then) = __$WatchlistStateCopyWithImpl;
 @override @useResult
 $Res call({
- WatchlistStatus status, List<Watchlist> lists, int? selectedId, bool saving, String? saveError
+ WatchlistStatus status, List<Watchlist> lists, int? selectedId, String? saveError
 });
 
 
@@ -280,13 +278,12 @@ class __$WatchlistStateCopyWithImpl<$Res>
 
 /// Create a copy of WatchlistState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? lists = null,Object? selectedId = freezed,Object? saving = null,Object? saveError = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? lists = null,Object? selectedId = freezed,Object? saveError = freezed,}) {
   return _then(_WatchlistState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as WatchlistStatus,lists: null == lists ? _self._lists : lists // ignore: cast_nullable_to_non_nullable
 as List<Watchlist>,selectedId: freezed == selectedId ? _self.selectedId : selectedId // ignore: cast_nullable_to_non_nullable
-as int?,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_to_non_nullable
-as bool,saveError: freezed == saveError ? _self.saveError : saveError // ignore: cast_nullable_to_non_nullable
+as int?,saveError: freezed == saveError ? _self.saveError : saveError // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

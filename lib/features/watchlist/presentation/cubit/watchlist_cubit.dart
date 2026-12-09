@@ -18,7 +18,6 @@ abstract class WatchlistState with _$WatchlistState {
     @Default(WatchlistStatus.loading) WatchlistStatus status,
     @Default(<Watchlist>[]) List<Watchlist> lists,
     int? selectedId,
-    @Default(false) bool saving,
     String? saveError,
   }) = _WatchlistState;
 
@@ -33,20 +32,34 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   final WatchlistRepository _repository;
   StreamSubscription<List<Watchlist>>? _subscription;
   int? _pendingSelection;
-  (int, String)? _pendingRemoval;
+  List<Watchlist> _storedLists = const [];
+  // Only reorder and removal need to preview a different set of symbols.
+  final _stockWrites = <int, List<String>?>{};
+
+  List<Watchlist> get _visibleLists {
+    if (_stockWrites.isEmpty) return _storedLists;
+    return [
+      for (final list in _storedLists)
+        if (_stockWrites[list.id] case final symbols?)
+          list.copyWith(symbols: symbols)
+        else
+          list,
+    ];
+  }
 
   void load() {
     unawaited(_subscription?.cancel());
     emit(state.copyWith(status: WatchlistStatus.loading));
     _subscription = _repository.watchAll().listen(
       (lists) {
+        _storedLists = lists;
         final selectedId = _pendingSelection ?? state.selectedId;
         final exists = lists.any((list) => list.id == selectedId);
         if (exists) _pendingSelection = null;
         emit(
           state.copyWith(
             status: WatchlistStatus.ready,
-            lists: _withoutPendingRemoval(lists),
+            lists: _visibleLists,
             selectedId: exists ? selectedId : lists.firstOrNull?.id,
           ),
         );
@@ -63,8 +76,9 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   }
 
   Future<void> create(String name) => _save(() async {
+    final previousSelection = state.selectedId;
     final id = await _repository.create(name);
-    if (isClosed) return;
+    if (isClosed || state.selectedId != previousSelection) return;
     final alreadyLoaded = state.lists.any((list) => list.id == id);
     _pendingSelection = alreadyLoaded ? null : id;
     emit(state.copyWith(selectedId: id));
@@ -75,57 +89,34 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     'Could not rename the watchlist.',
   );
 
-  Future<void> delete(int id) =>
-      _save(() => _repository.delete(id), 'Could not delete the watchlist.');
+  Future<void> delete(int id) => _editStocks(
+    id,
+    () => _repository.delete(id),
+    'Could not delete the watchlist.',
+  );
 
-  Future<void> addStocks(int id, Set<String> symbols) => _save(
+  Future<void> addStocks(int id, Set<String> symbols) => _editStocks(
+    id,
     () => _repository.addStocks(id, symbols),
     'Could not add the stocks.',
   );
 
   Future<bool> removeStock(int id, String symbol) async {
-    if (state.saving ||
-        !state.lists.any(
-          (list) => list.id == id && list.symbols.contains(symbol),
-        )) {
-      return false;
-    }
+    final list = state.lists.where((list) => list.id == id).firstOrNull;
+    if (list == null || !list.symbols.contains(symbol)) return false;
 
-    _pendingRemoval = (id, symbol);
-    return _save(
-      () async {
-        try {
-          await _repository.removeStock(id, symbol);
-        } finally {
-          _pendingRemoval = null;
-        }
-      },
+    return _editStocks(
+      id,
+      () => _repository.removeStock(id, symbol),
       'Could not remove $symbol.',
-      optimistic: state.copyWith(lists: _withoutPendingRemoval(state.lists)),
+      optimisticSymbols: list.symbols.where((item) => item != symbol).toList(),
     );
-  }
-
-  // Keep any older database snapshot from restoring the row mid-write.
-  List<Watchlist> _withoutPendingRemoval(List<Watchlist> lists) {
-    final removal = _pendingRemoval;
-    if (removal == null) return lists;
-    final (id, symbol) = removal;
-    return [
-      for (final list in lists)
-        if (list.id == id && list.symbols.contains(symbol))
-          list.copyWith(
-            symbols: list.symbols.where((item) => item != symbol).toList(),
-          )
-        else
-          list,
-    ];
   }
 
   Future<void> reorder(int id, int oldIndex, int newIndex) async {
     final list = state.selected;
     if (list == null ||
         list.id != id ||
-        state.saving ||
         oldIndex == newIndex ||
         oldIndex < 0 ||
         newIndex < 0 ||
@@ -136,43 +127,61 @@ class WatchlistCubit extends Cubit<WatchlistState> {
 
     final symbols = [...list.symbols];
     symbols.insert(newIndex, symbols.removeAt(oldIndex));
-    final reordered = list.copyWith(symbols: symbols);
-    await _save(
+    await _editStocks(
+      id,
       () => _repository.reorderStocks(list.id, symbols),
       'Could not reorder the stocks.',
-      optimistic: state.copyWith(
-        lists: [
-          for (final entry in state.lists)
-            entry.id == list.id ? reordered : entry,
-        ],
-      ),
+      optimisticSymbols: symbols,
     );
+  }
+
+  Future<bool> _editStocks(
+    int id,
+    Future<void> Function() write,
+    String failureMessage, {
+    List<String>? optimisticSymbols,
+  }) async {
+    if (_stockWrites.containsKey(id)) {
+      _showSaveError('Wait for the current watchlist change to finish.');
+      return false;
+    }
+
+    _stockWrites[id] = optimisticSymbols;
+    if (optimisticSymbols != null) emit(state.copyWith(lists: _visibleLists));
+    final saved = await _save(write, failureMessage);
+    _stockWrites.remove(id);
+    if (isClosed || optimisticSymbols == null) return saved;
+
+    // Keep the saved order while Drift fetches the next snapshot. On failure,
+    // reveal the latest stored stocks without undoing edits to other lists.
+    if (saved) {
+      _storedLists = [
+        for (final list in _storedLists)
+          list.id == id ? list.copyWith(symbols: optimisticSymbols) : list,
+      ];
+    }
+    emit(state.copyWith(lists: _visibleLists));
+    return saved;
   }
 
   Future<bool> _save(
     Future<void> Function() write,
-    String failureMessage, {
-    WatchlistState? optimistic,
-  }) async {
-    if (state.saving) return false;
-    final previousLists = state.lists;
-    emit((optimistic ?? state).copyWith(saving: true, saveError: null));
+    String failureMessage,
+  ) async {
     try {
       await write();
-      if (!isClosed) emit(state.copyWith(saving: false));
       return true;
     } catch (error, stackTrace) {
       if (isClosed) return false;
       addError(error, stackTrace);
-      emit(
-        state.copyWith(
-          saving: false,
-          saveError: failureMessage,
-          lists: optimistic == null ? state.lists : previousLists,
-        ),
-      );
+      _showSaveError(failureMessage);
       return false;
     }
+  }
+
+  void _showSaveError(String message) {
+    if (state.saveError == message) emit(state.copyWith(saveError: null));
+    emit(state.copyWith(saveError: message));
   }
 
   @override

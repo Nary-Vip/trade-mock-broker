@@ -66,31 +66,56 @@ void main() {
   );
 
   blocTest<WatchlistCubit, WatchlistState>(
-    'restores the removed stock in its original position if saving fails',
-    setUp: () {
-      when(() => repo.removeStock(1, 'TCS')).thenAnswer((_) async {
-        throw StateError('Write failed');
-      });
-    },
+    'keeps a list the user chose while creation was pending',
     build: () => WatchlistCubit(repo),
     act: (cubit) async {
+      final pendingCreate = Completer<int>();
+      when(() => repo.create('New list'))
+          .thenAnswer((_) => pendingCreate.future);
       cubit.load();
       changes.add([_first, _second]);
       await Future<void>.delayed(Duration.zero);
-      expect(await cubit.removeStock(1, 'TCS'), isFalse);
+      final create = cubit.create('New list');
+      cubit.select(2);
+      pendingCreate.complete(3);
+      await create;
+      changes.add([
+        _first,
+        _second,
+        const Watchlist(id: 3, name: 'New list', symbols: []),
+      ]);
     },
-    expect: () => [
-      const WatchlistState(),
-      _ready,
-      _ready.copyWith(
-        saving: true,
-        lists: [
-          _first.copyWith(symbols: ['INFY']),
-          _second,
-        ],
-      ),
-      _ready.copyWith(saveError: 'Could not remove TCS.'),
-    ],
+    verify: (cubit) => expect(cubit.state.selected, _second),
+  );
+
+  blocTest<WatchlistCubit, WatchlistState>(
+    'a failed swipe restores its row without undoing changes to another list',
+    build: () => WatchlistCubit(repo),
+    act: (cubit) async {
+      final pendingRemoval = Completer<void>();
+      final otherWithStock = _second.copyWith(symbols: ['RELIANCE']);
+      when(() => repo.removeStock(1, 'TCS'))
+          .thenAnswer((_) => pendingRemoval.future);
+      when(() => repo.removeStock(2, 'RELIANCE')).thenAnswer((_) async {
+        changes.add([_first, _second]);
+      });
+      cubit.load();
+      changes.add([_first, otherWithStock]);
+      await Future<void>.delayed(Duration.zero);
+      final firstRemoval = cubit.removeStock(1, 'TCS');
+      expect(cubit.state.selected?.symbols, ['INFY']);
+      cubit.select(2);
+      expect(await cubit.removeStock(2, 'RELIANCE'), isTrue);
+      expect(cubit.state.selected?.symbols, isEmpty);
+      pendingRemoval.completeError(StateError('Write failed'));
+      expect(await firstRemoval, isFalse);
+    },
+    verify: (cubit) {
+      expect(
+        cubit.state,
+        _ready.copyWith(selectedId: 2, saveError: 'Could not remove TCS.'),
+      );
+    },
     errors: () => [isA<StateError>()],
   );
 
@@ -111,11 +136,17 @@ void main() {
       const WatchlistState(),
       _ready,
       _ready.copyWith(
-        saving: true,
         lists: [
           _first.copyWith(symbols: ['INFY', 'TCS']),
           _second,
         ],
+      ),
+      _ready.copyWith(
+        lists: [
+          _first.copyWith(symbols: ['INFY', 'TCS']),
+          _second,
+        ],
+        saveError: 'Could not reorder the stocks.',
       ),
       _ready.copyWith(saveError: 'Could not reorder the stocks.'),
     ],

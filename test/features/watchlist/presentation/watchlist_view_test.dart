@@ -133,9 +133,19 @@ void main() {
       ]);
       await tester.pumpAndSettle();
       expect(find.text('TCS'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Other'));
+      await tester.pumpAndSettle();
+      expect(find.text('TCS'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Primary'));
+      await tester.pumpAndSettle();
+      expect(find.text('TCS'), findsNothing);
       await tester.drag(find.text('INFY'), const Offset(-650, 0));
       await tester.pumpAndSettle();
       verifyNever(() => repo.removeStock(1, 'INFY'));
+      expect(
+        find.text('Wait for the current watchlist change to finish.'),
+        findsOneWidget,
+      );
       pendingRemoval.complete();
       await tester.pumpAndSettle();
       expect(find.text('TCS'), findsNothing);

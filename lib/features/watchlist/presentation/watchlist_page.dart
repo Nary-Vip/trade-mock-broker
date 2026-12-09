@@ -48,8 +48,7 @@ class WatchlistView extends StatelessWidget {
             buildWhen: (previous, current) =>
                 previous.status != current.status ||
                 previous.lists != current.lists ||
-                previous.selectedId != current.selectedId ||
-                previous.saving != current.saving,
+                previous.selectedId != current.selectedId,
             builder: (context, state) => switch (state.status) {
               WatchlistStatus.loading => const Center(
                 child: CircularProgressIndicator(),
@@ -77,10 +76,8 @@ class _WatchlistActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocSelector<WatchlistCubit, WatchlistState, (Watchlist?, bool)>(
-        selector: (state) => (
-          state.selected,
-          state.saving || state.status != WatchlistStatus.ready,
-        ),
+        selector: (state) =>
+            (state.selected, state.status != WatchlistStatus.ready),
         builder: (context, selection) {
           final (list, disabled) = selection;
           return Row(
@@ -133,9 +130,7 @@ class _WatchlistContent extends StatelessWidget {
         message: 'You have no watchlists yet.',
         action: AppButton(
           label: 'Create watchlist',
-          onPressed: state.saving
-              ? null
-              : () => _manage(context, _ListAction.create, null),
+          onPressed: () => _manage(context, _ListAction.create, null),
         ),
       );
     }
@@ -154,11 +149,9 @@ class _WatchlistContent extends StatelessWidget {
                   key: ValueKey(entry.id),
                   label: Text(entry.name),
                   selected: entry.id == list.id,
-                  onSelected: state.saving
-                      ? null
-                      : (selected) {
-                          if (selected) cubit.select(entry.id);
-                        },
+                  onSelected: (selected) {
+                    if (selected) cubit.select(entry.id);
+                  },
                 ),
             ],
           ),
@@ -171,12 +164,10 @@ class _WatchlistContent extends StatelessWidget {
                   message: 'This watchlist is empty.',
                   action: AppButton(
                     label: 'Add stocks',
-                    onPressed: state.saving
-                        ? null
-                        : () => _pickStocks(context, list),
+                    onPressed: () => _pickStocks(context, list),
                   ),
                 )
-              : _WatchlistStocks(list: list, saving: state.saving),
+              : _WatchlistStocks(list: list),
         ),
       ],
     );
@@ -184,10 +175,9 @@ class _WatchlistContent extends StatelessWidget {
 }
 
 class _WatchlistStocks extends StatelessWidget {
-  const _WatchlistStocks({required this.list, required this.saving});
+  const _WatchlistStocks({required this.list});
 
   final Watchlist list;
-  final bool saving;
 
   @override
   Widget build(BuildContext context) {
@@ -205,9 +195,7 @@ class _WatchlistStocks extends StatelessWidget {
         final symbol = list.symbols[index];
         return Dismissible(
           key: ValueKey(symbol),
-          direction: saving
-              ? DismissDirection.none
-              : DismissDirection.endToStart,
+          direction: DismissDirection.endToStart,
           background: const ColoredBox(
             color: AppColors.sell,
             child: Align(
@@ -222,9 +210,8 @@ class _WatchlistStocks extends StatelessWidget {
           resizeDuration: null,
           child: Semantics(
             customSemanticsActions: {
-              if (!saving)
-                CustomSemanticsAction(label: 'Remove $symbol'): () =>
-                    cubit.removeStock(list.id, symbol),
+              CustomSemanticsAction(label: 'Remove $symbol'): () =>
+                  cubit.removeStock(list.id, symbol),
             },
             child: QuoteRow(
               symbol: symbol,
@@ -232,7 +219,6 @@ class _WatchlistStocks extends StatelessWidget {
               onTap: () => context.push(AppRoutes.buyTicket(symbol)),
               trailing: ReorderableDragStartListener(
                 index: index,
-                enabled: !saving,
                 child: Tooltip(
                   message: 'Reorder $symbol',
                   child: const Padding(
