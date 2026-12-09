@@ -52,20 +52,20 @@ void main() {
       return button.style?.backgroundColor?.resolve(const {});
     }
 
-    expect(colorFor('buy'), AppColors.buy);
+    expect(colorFor('Buy'), AppColors.buy);
     await tester.tap(find.text('Sell'));
     await tester.pump();
     await tester.pump(AppDurations.fast ~/ 2);
-    expect(colorFor('sell'), isNot(anyOf(AppColors.buy, AppColors.sell)));
+    expect(colorFor('Sell'), isNot(anyOf(AppColors.buy, AppColors.sell)));
     await tester.pumpAndSettle();
-    expect(colorFor('sell'), AppColors.sell);
+    expect(colorFor('Sell'), AppColors.sell);
 
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     await tester.pump();
     await tester.tap(find.text('Buy'));
     await tester.pump();
-    expect(colorFor('buy'), AppColors.buy);
+    expect(colorFor('Buy'), AppColors.buy);
   });
 
   testWidgets('live quotes update the projected value and order eligibility', (
@@ -102,7 +102,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final buy = find.widgetWithText(FilledButton, 'Place buy order');
+    final buy = find.widgetWithText(FilledButton, 'Place Buy order');
     await tester.enterText(find.byType(TextField), '2');
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(buy).onPressed, isNotNull);
@@ -120,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Shares held'), findsOneWidget);
     expect(find.text('You hold only 1 share.'), findsOneWidget);
-    final sell = find.widgetWithText(FilledButton, 'Place sell order');
+    final sell = find.widgetWithText(FilledButton, 'Place Sell order');
     expect(tester.widget<FilledButton>(sell).onPressed, isNull);
     await tester.enterText(find.byType(TextField), '1');
     await tester.pumpAndSettle();
@@ -163,7 +163,7 @@ void main() {
         find.text('Could not load your balance or holdings.'),
         findsOneWidget,
       );
-      expect(find.text('Place buy order'), findsNothing);
+      expect(find.text('Place Buy order'), findsNothing);
 
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
@@ -171,7 +171,7 @@ void main() {
         tester.widget<TextField>(find.byType(TextField)).controller?.text,
         '2',
       );
-      final buy = find.widgetWithText(FilledButton, 'Place buy order');
+      final buy = find.widgetWithText(FilledButton, 'Place Buy order');
       expect(tester.widget<FilledButton>(buy).onPressed, isNotNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

@@ -34,7 +34,8 @@ void main() {
         ('0', null, 'Quantity must be at least 1'),
         ('1e3', null, 'Enter a whole number'),
         ('999999', 999999, null),
-        ('1234567890', null, 'Max quantity is 9,99,999'),
+        ('1000000', null, 'Max quantity is 9,99,999'),
+        ('1234567890123456789012', null, 'Max quantity is 9,99,999'),
         ('', null, 'Enter quantity'),
       ];
       for (final (input, quantity, error) in inputCases) {

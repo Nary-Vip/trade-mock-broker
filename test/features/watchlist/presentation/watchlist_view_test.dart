@@ -156,7 +156,7 @@ void main() {
       expect(find.text('RELIANCE'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '2');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Place buy order'));
+      await tester.tap(find.text('Place Buy order'));
       await tester.pump();
       await tester.binding.handlePopRoute();
       await tester.pump();

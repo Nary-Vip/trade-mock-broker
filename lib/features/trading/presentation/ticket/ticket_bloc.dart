@@ -50,7 +50,6 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
   }
 
   static final _wholeQuantity = RegExp(r'^[1-9][0-9]*$');
-  static final _maxQuantityDigits = maxOrderQty.toString().length;
 
   final TradingRepository _repository;
   final String symbol;
@@ -86,11 +85,10 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
       '' => (null, 'Enter quantity'),
       '0' => (null, 'Quantity must be at least 1'),
       _ when !_wholeQuantity.hasMatch(text) => (null, 'Enter a whole number'),
-      _ when text.length > _maxQuantityDigits => (
-        null,
-        'Max quantity is 9,99,999',
-      ),
-      _ => (int.parse(text), null),
+      _ => switch (int.tryParse(text)) {
+        final quantity? when quantity <= maxOrderQty => (quantity, null),
+        _ => (null, 'Max quantity is $formattedMaxOrderQty'),
+      },
     };
     emit(
       state.copyWith(

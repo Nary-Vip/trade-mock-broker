@@ -137,7 +137,7 @@ class _SubmitButtonState extends State<_SubmitButton> {
                 semanticsLabel: 'Placing order',
               ),
             )
-          : Text('Place ${widget.side.name} order'),
+          : Text('Place ${widget.side.label} order'),
     );
   }
 }
