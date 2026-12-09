@@ -1,16 +1,13 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/market/stock_catalog.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/widgets/empty_state.dart';
 import '../core/widgets/section_header.dart';
 import '../features/market/presentation/market_page.dart';
-
-abstract final class AppRoutes {
-  static const watchlist = '/watchlist';
-  static const market = '/market';
-  static const holdings = '/holdings';
-}
+import '../features/watchlist/presentation/watchlist_page.dart';
+import 'routes.dart';
 
 enum _Tab {
   watchlists(
@@ -43,10 +40,7 @@ GoRouter createRouter() => GoRouter(
                 path: tab.path,
                 name: tab.name,
                 builder: (context, state) => switch (tab) {
-                  _Tab.watchlists => const _PlaceholderPage(
-                    _Tab.watchlists,
-                    'Your watchlists will appear here.',
-                  ),
+                  _Tab.watchlists => const WatchlistPage(),
                   _Tab.market => const MarketPage(),
                   _Tab.holdings => const _PlaceholderPage(
                     _Tab.holdings,
@@ -57,6 +51,18 @@ GoRouter createRouter() => GoRouter(
             ],
           ),
       ],
+    ),
+    GoRoute(
+      path: AppRoutes.ticket,
+      name: 'ticket',
+      builder: (context, state) {
+        final symbol = state.uri.queryParameters['symbol'];
+        return _TicketPlaceholder(
+          symbol: symbol != null && StockCatalog.contains(symbol)
+              ? symbol
+              : null,
+        );
+      },
     ),
   ],
 );
@@ -96,6 +102,27 @@ class _PlaceholderPage extends StatelessWidget {
     body: Padding(
       padding: const EdgeInsets.all(AppSpacing.page),
       child: EmptyState(icon: tab.icon, message: message),
+    ),
+  );
+}
+
+class _TicketPlaceholder extends StatelessWidget {
+  const _TicketPlaceholder({required this.symbol});
+
+  final String? symbol;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const SectionHeader('Order ticket')),
+    body: Padding(
+      padding: const EdgeInsets.all(AppSpacing.page),
+      child: EmptyState(
+        icon: Icons.receipt_long_outlined,
+        message: switch (symbol) {
+          final symbol? => '$symbol selected for Buy',
+          null => 'Select a stock from your watchlist.',
+        },
+      ),
     ),
   );
 }

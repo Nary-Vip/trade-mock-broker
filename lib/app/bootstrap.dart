@@ -10,6 +10,7 @@ import '../core/theme/app_spacing.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/app_button.dart';
 import '../core/widgets/empty_state.dart';
+import '../features/watchlist/data/watchlist_repository.dart';
 import 'app.dart';
 import 'router.dart';
 
@@ -25,6 +26,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
   final MarketFeed _feed = MockMarketFeed();
   late final AppLifecycleListener _lifecycle;
   late AppDatabase _database;
+  late WatchlistRepository _watchlists;
   late Future<void> _ready;
   bool _retrying = false;
 
@@ -46,6 +48,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
 
   void _openDatabase() {
     _database = AppDatabase.open();
+    _watchlists = WatchlistRepository(_database);
     _ready = _database.initialize();
   }
 
@@ -60,6 +63,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
       await _database.close();
       if (!mounted) return;
       _database = AppDatabase.open();
+      _watchlists = WatchlistRepository(_database);
       await _database.initialize();
     } finally {
       _retrying = false;
@@ -85,6 +89,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
           providers: [
             RepositoryProvider<AppDatabase>.value(value: _database),
             RepositoryProvider<MarketFeed>.value(value: _feed),
+            RepositoryProvider<WatchlistRepository>.value(value: _watchlists),
           ],
           child: TradingApp(router: _router),
         );

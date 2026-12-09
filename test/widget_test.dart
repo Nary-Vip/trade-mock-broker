@@ -1,10 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:trading_app/app/app.dart';
 import 'package:trading_app/app/router.dart';
 import 'package:trading_app/core/market/market_feed.dart';
 import 'package:trading_app/core/market/mock_market_feed.dart';
+import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist.dart';
+
+class _MockWatchlistRepository extends Mock implements WatchlistRepository {}
 
 void main() {
   testWidgets('opens dark and keeps a tab branch mounted across switches', (
@@ -12,17 +17,26 @@ void main() {
   ) async {
     final router = createRouter();
     final feed = MockMarketFeed();
+    final watchlistsRepo = _MockWatchlistRepository();
+    when(watchlistsRepo.watchAll).thenAnswer(
+      (_) => Stream.value([
+        const Watchlist(id: 1, name: 'My Watchlist', symbols: []),
+      ]),
+    );
     addTearDown(router.dispose);
     addTearDown(feed.dispose);
     await tester.pumpWidget(
-      RepositoryProvider<MarketFeed>.value(
-        value: feed,
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<MarketFeed>.value(value: feed),
+          RepositoryProvider<WatchlistRepository>.value(value: watchlistsRepo),
+        ],
         child: TradingApp(router: router),
       ),
     );
     await tester.pumpAndSettle();
 
-    final watchlists = find.text('Your watchlists will appear here.');
+    final watchlists = find.text('This watchlist is empty.');
     final watchlistsElement = tester.element(watchlists);
     expect(Theme.of(watchlistsElement).brightness, Brightness.dark);
 

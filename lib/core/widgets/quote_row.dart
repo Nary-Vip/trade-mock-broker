@@ -10,10 +10,18 @@ import 'price_text.dart';
 import 'price_tick_indicator.dart';
 
 class QuoteRow extends StatelessWidget {
-  const QuoteRow({required this.symbol, required this.quote, super.key});
+  const QuoteRow({
+    required this.symbol,
+    required this.quote,
+    this.onTap,
+    this.trailing,
+    super.key,
+  });
 
   final String symbol;
   final ValueListenable<Quote> quote;
+  final VoidCallback? onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -23,35 +31,39 @@ class QuoteRow extends StatelessWidget {
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: AppColors.divider)),
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.large,
-            vertical: AppSpacing.small,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(symbol, style: text.titleMedium),
-                    Text(
-                      StockCatalog.exchange,
-                      style: text.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.small,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(symbol, style: text.titleMedium),
+                      Text(
+                        StockCatalog.exchange,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: _LivePrice(quote),
+                const SizedBox(width: AppSpacing.small),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: _LivePrice(quote),
+                  ),
                 ),
-              ),
-            ],
+                ?trailing,
+              ],
+            ),
           ),
         ),
       ),
