@@ -2,7 +2,7 @@
 
 Trade is a Flutter assignment app for simulated stock trading. It follows ten stocks on a shared mock price feed, starts with a **₹10,00,000** simulated wallet, and stores watchlists, wallet balances, filled orders, and holdings on the device. The app runs offline without accounts, API keys, or a backend.
 
-**[Watch the walkthrough video](https://drive.google.com/file/d/1iDBzfA7DXXqkhcQBSlKeSyq8enjwjomC/view?usp=sharing)**
+**[Watch the walkthrough video](https://drive.google.com/file/d/1iDBzfA7DXXqkhcQBSlKeSyq8enjwjomC/view?usp=sharing)** · **[Download the Android APK](https://github.com/Nary-Vip/trade-mock-broker/releases/download/v1.0.0/trade-v1.0.0.apk)**
 
 | Feature | What to review |
 | --- | --- |
