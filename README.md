@@ -68,7 +68,7 @@ Dropped frames, counted by SurfaceFlinger after the fixes:
 
 ## Tests and coverage
 
-**49 automated tests passed**, including **15 widget tests**. Static analysis reported zero issues. Line coverage was **95.04%** across instrumented handwritten Dart sources in `lib/` (1,246 of 1,311 lines, with generated Drift and Freezed files excluded).
+**50 automated tests passed**, including **16 widget tests**. Static analysis reported zero issues. Line coverage was **95.15%** across instrumented handwritten Dart sources in `lib/` (1,256 of 1,320 lines, with generated Drift and Freezed files excluded).
 
 | Test area | Examples |
 | --- | --- |

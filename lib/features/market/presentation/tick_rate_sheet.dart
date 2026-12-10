@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/market/feed_config.dart';
@@ -17,38 +18,55 @@ class TickRateSheet extends StatefulWidget {
 }
 
 class _TickRateSheetState extends State<TickRateSheet> {
-  final _watch = Stopwatch();
-  late final Timer _timer;
-  late int _lastCount;
-  int _deliveredPerSecond = 0;
+  static const _window = Duration(seconds: 1);
+
+  final _watch = clock.stopwatch();
+  late final StreamSubscription<void> _ticks;
+  int _windowStartCount = 0;
+  int? _deliveredPerSecond;
 
   @override
   void initState() {
     super.initState();
-    _lastCount = widget.feed.deliveredQuoteCount;
-    _watch.start();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _sample());
+    _ticks = widget.feed.ticks.listen((_) => _measure());
   }
 
-  void _sample() {
-    final elapsed = _watch.elapsedMicroseconds;
-    if (elapsed == 0) return;
-    _watch.reset();
+ 
+  void _measure() {
     final count = widget.feed.deliveredQuoteCount;
+    if (!_watch.isRunning) {
+      _windowStartCount = count;
+      _watch.start();
+      return;
+    }
+    final elapsed = _watch.elapsed;
+    if (elapsed < _window) return;
     final rate =
-        ((count - _lastCount) * Duration.microsecondsPerSecond +
-            elapsed ~/ 2) ~/
-        elapsed;
-    _lastCount = count;
+        ((count - _windowStartCount) *
+                Duration.microsecondsPerSecond /
+                elapsed.inMicroseconds)
+            .round();
+    _windowStartCount = count;
+    _watch.reset();
     if (_deliveredPerSecond != rate) {
       setState(() => _deliveredPerSecond = rate);
     }
   }
 
+  void _selectRate(int rate) {
+    if (rate == widget.feed.ticksPerSecond) return;
+    _watch
+      ..stop()
+      ..reset();
+    setState(() {
+      widget.feed.setTicksPerSecond(rate);
+      _deliveredPerSecond = null;
+    });
+  }
+
   @override
   void dispose() {
-    _timer.cancel();
-    _watch.stop();
+    unawaited(_ticks.cancel());
     super.dispose();
   }
 
@@ -75,16 +93,15 @@ class _TickRateSheetState extends State<TickRateSheet> {
                 ChoiceChip(
                   label: Text('$rate'),
                   selected: widget.feed.ticksPerSecond == rate,
-                  onSelected: (selected) {
-                    if (selected) {
-                      setState(() => widget.feed.setTicksPerSecond(rate));
-                    }
-                  },
+                  onSelected: (_) => _selectRate(rate),
                 ),
             ],
           ),
           const SizedBox(height: AppSpacing.large),
-          Text('$_deliveredPerSecond delivered updates/sec across all stocks'),
+          Text(switch (_deliveredPerSecond) {
+            null => 'Measuring delivered updates…',
+            final rate => '$rate delivered updates/sec across all stocks',
+          }),
         ],
       ),
     ),
