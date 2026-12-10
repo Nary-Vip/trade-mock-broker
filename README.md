@@ -2,6 +2,8 @@
 
 Trade is a Flutter assignment app for simulated stock trading. It follows ten stocks on a shared mock price feed, starts with a **₹10,00,000** simulated wallet, and stores watchlists, wallet balances, filled orders, and holdings on the device. The app runs offline without accounts, API keys, or a backend.
 
+**[Watch the walkthrough video](https://drive.google.com/file/d/1iDBzfA7DXXqkhcQBSlKeSyq8enjwjomC/view?usp=sharing)**
+
 | Feature | What to review |
 | --- | --- |
 | **Watchlists** | Create, rename, or delete lists. Use **+** to add stocks, drag to reorder, and swipe left to remove. Tap a stock to open its order ticket. |
